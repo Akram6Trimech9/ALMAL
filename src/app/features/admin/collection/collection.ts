@@ -31,6 +31,33 @@ export class AdminCollections implements OnInit {
 
   form: CollectionForm = this.emptyForm();
 
+  // ── Predefined options ─────────────────────────────────────
+
+  tagOptions = [
+    { value: 'femme',      label: 'Femme',      icon: 'ri-women-line' },
+    { value: 'homme',      label: 'Homme',       icon: 'ri-men-line' },
+    { value: 'enfant',     label: 'Enfant',      icon: 'ri-bear-smile-line' },
+    { value: 'nouveautes', label: 'Nouveautés',  icon: 'ri-star-line' },
+    { value: 'soldes',     label: 'Soldes',      icon: 'ri-price-tag-3-line' },
+    { value: 'accessoires',label: 'Accessoires', icon: 'ri-handbag-line' },
+  ];
+
+  bgClassOptions = [
+    { value: 'col-bg-1', label: 'Or doux',      color: 'linear-gradient(135deg,#c9a96e,#e8d5a3)' },
+    { value: 'col-bg-2', label: 'Nuit bleue',   color: 'linear-gradient(135deg,#1a2a4a,#2d4a7a)' },
+    { value: 'col-bg-3', label: 'Rose poudré',  color: 'linear-gradient(135deg,#c8a0a0,#e8c8c8)' },
+    { value: 'col-bg-4', label: 'Vert sauge',   color: 'linear-gradient(135deg,#6a8a6a,#a0c0a0)' },
+    { value: 'col-bg-5', label: 'Charbon',      color: 'linear-gradient(135deg,#2a2a2a,#444)' },
+    { value: 'col-bg-6', label: 'Ivoire',       color: 'linear-gradient(135deg,#e8e0d0,#f5f0e8)' },
+  ];
+
+  delayOptions = [
+    { value: 'reveal-delay-1', label: 'En premier',    sub: 'Apparaît immédiatement',  barWidth: '25%' },
+    { value: 'reveal-delay-2', label: 'Deuxième',      sub: 'Légère pause (0.2s)',     barWidth: '50%' },
+    { value: 'reveal-delay-3', label: 'Troisième',     sub: 'Pause moyenne (0.4s)',    barWidth: '75%' },
+    { value: 'reveal-delay-4', label: 'En dernier',    sub: 'Apparaît en fin (0.6s)',  barWidth: '100%' },
+  ];
+
   constructor(private collectionService: CollectionService) {}
 
   ngOnInit(): void { this.load(); }
@@ -60,7 +87,7 @@ export class AdminCollections implements OnInit {
 
   save(): void {
     if (!this.form.name || !this.form.tag || !this.form.bgClass || !this.form.delayClass) {
-      this.error.set('Tous les champs sont requis.');
+      this.error.set('Merci de remplir tous les champs obligatoires.');
       return;
     }
     this.error.set('');
@@ -70,13 +97,13 @@ export class AdminCollections implements OnInit {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.success.set('Collection créée.');
+        this.success.set('Collection créée avec succès !');
         this.load();
         setTimeout(() => this.success.set(''), 3000);
       },
       error: err => {
         this.saving.set(false);
-        this.error.set(err.error?.message || 'Une erreur est survenue.');
+        this.error.set(err.error?.message || 'Une erreur est survenue. Veuillez réessayer.');
       },
     });
   }

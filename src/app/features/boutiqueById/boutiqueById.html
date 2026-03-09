@@ -1,11 +1,8 @@
 <div class="boutique-page">
 
+  <!-- ── Hero ── -->
   @if (collection()) {
-    <div class="boutique-hero"
-         [ngClass]="!collection()!.bgImage?.url ? collection()!.bgClass : ''"
-         [style.background-image]="collection()!.bgImage?.url
-           ? 'url(' + imageUrl(collection()!.bgImage!.url) + ')'
-           : ''">
+    <div class="boutique-hero" [ngClass]="collection()!.bgClass">
       <div class="boutique-hero-overlay"></div>
       <div class="boutique-hero-content">
         <div class="boutique-eyebrow">{{ collection()!.tag }}</div>
@@ -19,20 +16,25 @@
 
   <div class="boutique-body">
 
+    <!-- ── Color filter ── -->
     @if (allColors.length > 0) {
       <div class="boutique-filters">
         <span class="filter-label">Couleur</span>
         <button class="color-filter-btn" [class.active]="activeColor() === null"
                 (click)="setColor(null)">Tout</button>
         @for (c of allColors; track c) {
-          <button class="color-swatch-btn" [class.active]="activeColor() === c"
-                  [title]="c" (click)="setColor(c)">
+          <button
+            class="color-swatch-btn"
+            [class.active]="activeColor() === c"
+            [title]="c"
+            (click)="setColor(c)">
             <span class="color-swatch" [style.background]="colorStyle(c)"></span>
           </button>
         }
       </div>
     }
 
+    <!-- ── Products grid ── -->
     @if (loading()) {
       <div class="boutique-loading">
         <i class="ri-loader-4-line spin"></i>
@@ -55,9 +57,10 @@
               </span>
             }
 
+            <!-- image -->
             <div class="product-img-wrap">
               @if (p.coverImage) {
-                <img [src]="imageUrl(p.coverImage)" [alt]="p.name" class="product-img" />
+                <img [src]="p.coverImage" [alt]="p.name" class="product-img" />
               } @else {
                 <div class="product-icon-wrap">
                   <i [class]="p.icon || 'ri-shirt-line'"></i>
@@ -65,14 +68,21 @@
               }
             </div>
 
+            <!-- info -->
             <div class="product-info">
               <div class="product-name">{{ p.name }}</div>
+
+              <!-- colors -->
               <div class="product-colors">
                 @for (c of p.colors; track c) {
-                  <span class="color-dot" [title]="c"
-                        [style.background]="colorStyle(c)"></span>
+                  <span class="color-dot"
+                        [title]="c"
+                        [style.background]="colorStyle(c)">
+                  </span>
                 }
               </div>
+
+              <!-- price -->
               <div class="product-price-row">
                 <span class="product-price">{{ p.price }} TND</span>
                 @if (p.oldPrice) {
