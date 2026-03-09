@@ -38,8 +38,8 @@ export interface CollectionForm {
 @Injectable({ providedIn: 'root' })
 export class CollectionService {
 
-  private base    = 'http://localhost:3000/api/collections';
-  readonly apiUrl = 'http://localhost:3000';   // ← for resolving image URLs
+private base = '/api/collections';  // <- leading slash important
+readonly apiUrl = '';               // or your public domain, optional
 
   constructor(private http: HttpClient) {}
 

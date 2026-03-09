@@ -37,7 +37,7 @@ export interface ProductListResponse {
 @Injectable({ providedIn: 'root' })
 export class ProductService {
 
-  private base = 'http://localhost:3000/api/products';
+  private base = '/api/products';
 
   constructor(private http: HttpClient) {}
 
@@ -179,7 +179,7 @@ export class ProductService {
 
     return fd;
   }
-private apiBase = 'http://localhost:3000';
+private apiBase = '';
 
 resolveImageUrl(url: string | undefined): string {
   if (!url) return '';

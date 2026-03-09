@@ -19,7 +19,7 @@ export class BoutiqueComponent implements OnInit {
   loading     = signal(true);
   activeColor = signal<string | null>(null);
 
-  readonly apiUrl = 'http://localhost:3000';
+  readonly apiUrl = '';
 
   constructor(
     private route: ActivatedRoute,

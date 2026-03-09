@@ -61,7 +61,7 @@ export interface OrderStats {
 @Injectable({ providedIn: 'root' })
 export class OrderService {
 
-  private readonly API = 'http://localhost:3000/api/orders';
+  private readonly API = '/api/orders';
 
   // ── State signals ─────────────────────────────────────────────────────────
   orders   = signal<Order[]>([]);

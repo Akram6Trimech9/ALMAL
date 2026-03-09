@@ -22,8 +22,7 @@ export class AuthService {
 
   private readonly TOKEN_KEY = 'almalika_super_secret_key_2024';
   private readonly USER_KEY  = 'almalika_user';
-  private readonly API       = 'http://localhost:3000/api/auth';
-
+private readonly API = '/api/auth';
   // ── Signals ───────────────────────────────────────────────────────────────
   private _user  = signal<AuthUser | null>(this.loadUser());
   private _token = signal<string | null>(this.loadToken());
