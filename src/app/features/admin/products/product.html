@@ -1,0 +1,354 @@
+<div class="adm-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-eyebrow">Gestion</div>
+      <h1 class="page-title">Produits</h1>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">
+      <i class="ri-add-line"></i> Ajouter un produit
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  @if (success()) {
+    <div class="alert alert-success"><i class="ri-check-circle-line"></i> {{ success() }}</div>
+  }
+  @if (error() && !showModal()) {
+    <div class="alert alert-error"><i class="ri-error-warning-line"></i> {{ error() }}</div>
+  }
+
+  <!-- Table -->
+  <div class="table-wrap">
+    @if (loading()) {
+      <div class="table-loading"><i class="ri-loader-4-line spin"></i> Chargement…</div>
+    } @else if (products().length === 0) {
+      <div class="empty-state">
+        <i class="ri-inbox-line"></i>
+        <p>Aucun produit trouvé</p>
+        <button class="btn-primary" (click)="openCreate()">
+          <i class="ri-add-line"></i> Ajouter le premier produit
+        </button>
+      </div>
+    } @else {
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Image</th><th>Nom</th><th>Collection</th>
+            <th>Prix</th><th>Badge</th><th>Couleurs</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of products(); track p.id) {
+            <tr>
+              <td>
+                <div class="prod-thumb">
+                  @if (getCoverImage(p)) {
+                    <img [src]="getCoverImage(p)" [alt]="p.name" />
+                  } @else {
+                    <i [class]="p.icon || 'ri-shirt-line'"></i>
+                  }
+                </div>
+              </td>
+              <td><span class="col-name">{{ p.name }}</span></td>
+              <td><span class="badge-tag">{{ getCategoryName(p) || '—' }}</span></td>
+              <td>
+                <div class="price-wrap">
+                  <span class="price-main">{{ p.price }} TND</span>
+                  @if (p.oldPrice) { <span class="price-old">{{ p.oldPrice }} TND</span> }
+                </div>
+              </td>
+              <td>
+                @if (p.badge) {
+                  <span class="badge-status" [ngClass]="'badge-' + p.badge">{{ p.badge }}</span>
+                } @else { <span class="col-muted">—</span> }
+              </td>
+              <td>
+                <div class="colors-list">
+                  @for (c of p.colors; track c) {
+                    <span class="color-dot" [title]="c"
+                      [style.background]="presetColors.find(pc => pc.name === c)?.hex ?? c">
+                    </span>
+                  }
+                </div>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-icon btn-edit" title="Modifier" (click)="openEdit(p)">
+                    <i class="ri-edit-line"></i>
+                  </button>
+                  <button class="btn-icon btn-del" title="Supprimer" (click)="confirmDelete(p)">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CREATE / EDIT MODAL
+══════════════════════════════════════ -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal modal-wide" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">{{ isEdit() ? 'Modification' : 'Nouveau produit' }}</div>
+          <h2 class="modal-title">
+            {{ isEdit() ? (form.name || 'Modifier') : 'Ajouter un produit' }}
+          </h2>
+        </div>
+        <button class="modal-close" (click)="closeModal()">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        @if (error()) {
+          <div class="alert alert-error" style="margin-bottom:20px">
+            <i class="ri-error-warning-line"></i> {{ error() }}
+          </div>
+        }
+
+        <div class="form-grid">
+
+          <!-- ── Nom ── -->
+          <div class="form-group span-2">
+            <label class="form-label">Nom du produit *</label>
+            <input class="form-input" type="text" [(ngModel)]="form.name"
+                   placeholder="Ex : Robe Midi Évasée" />
+          </div>
+
+          <!-- ── Collection ── -->
+          <div class="form-group">
+            <label class="form-label">Collection *</label>
+            <select class="form-input" [(ngModel)]="form.category">
+              <option value="">— Choisir —</option>
+              @for (c of collections(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- ── Badge ── -->
+          <div class="form-group">
+            <label class="form-label">Badge</label>
+            <div class="badge-picker">
+              @for (b of [{v:'',l:'Aucun'},{v:'new',l:'✦ New'},{v:'sale',l:'⬇ Sale'},{v:'exclusive',l:'★ Exclusive'}]; track b.v) {
+                <button type="button" class="badge-pick-btn"
+                        [class.active]="form.badge === b.v"
+                        [ngClass]="b.v ? 'bpick-' + b.v : 'bpick-none'"
+                        (click)="form.badge = b.v">
+                  {{ b.l }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ── Badge text ── -->
+          <div class="form-group span-2">
+            <label class="form-label">
+              Texte badge
+              <span class="form-hint">(affiché sur la carte)</span>
+            </label>
+            <input class="form-input" type="text" [(ngModel)]="form.badgeText"
+                   placeholder="Ex : Nouveau, -30%, Exclusif" />
+          </div>
+
+          <!-- ── Prix ── -->
+          <div class="form-group">
+            <label class="form-label">Prix (TND) *</label>
+            <input class="form-input" type="number" [(ngModel)]="form.price"
+                   placeholder="285" min="0" />
+          </div>
+
+          <!-- ── Ancien prix ── -->
+          <div class="form-group">
+            <label class="form-label">
+              Ancien prix (TND)
+              <span class="form-hint">optionnel</span>
+            </label>
+            <input class="form-input" type="number" [(ngModel)]="form.oldPrice"
+                   placeholder="350" min="0" />
+          </div>
+
+          <!-- ── Couleurs ── -->
+          <div class="form-group span-2">
+            <label class="form-label">
+              Couleurs *
+              <span class="form-hint">cliquez pour sélectionner</span>
+            </label>
+            <div class="color-picker-grid">
+              @for (pc of presetColors; track pc.name) {
+                <button type="button" class="cp-swatch-btn"
+                        [class.selected]="hasColor(pc.name)"
+                        (click)="toggleColor(pc.name)"
+                        [title]="pc.name">
+                  <span class="cp-swatch" [style.background]="pc.hex"></span>
+                  <span class="cp-label">{{ pc.name }}</span>
+                  @if (hasColor(pc.name)) {
+                    <span class="cp-check"><i class="ri-check-line"></i></span>
+                  }
+                </button>
+              }
+            </div>
+            @if (selectedColors.length > 0) {
+              <div class="selected-colors-preview">
+                @for (c of selectedColors; track c) {
+                  <span class="sc-chip">
+                    <span class="sc-dot" [style.background]="presetColors.find(p => p.name === c)?.hex ?? c"></span>
+                    {{ c }}
+                    <button type="button" class="sc-remove" (click)="toggleColor(c)">×</button>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- ── Icône ── -->
+          <div class="form-group">
+            <label class="form-label">
+              Icône <span class="form-hint">fallback si pas d'image</span>
+            </label>
+            <div class="icon-picker-grid">
+              @for (ic of iconPresets; track ic.value) {
+                <button type="button" class="icon-pick-btn"
+                        [class.active]="form.icon === ic.value"
+                        (click)="form.icon = ic.value"
+                        [title]="ic.label">
+                  <i [class]="ic.value"></i>
+                  <span>{{ ic.label }}</span>
+                </button>
+              }
+            </div>
+            <input class="form-input" style="margin-top:8px" type="text"
+                   [(ngModel)]="form.icon" placeholder="ri-shirt-line (ou saisir manuellement)" />
+          </div>
+
+          <!-- ── BgClass ── -->
+          <div class="form-group">
+            <label class="form-label">
+              Fond de carte <span class="form-hint">couleur de la vignette</span>
+            </label>
+            <div class="bg-picker-grid">
+              @for (bg of bgClasses; track bg.value) {
+                <button type="button" class="bg-pick-btn"
+                        [class.active]="form.bgClass === bg.value"
+                        [style.background]="bg.preview"
+                        (click)="form.bgClass = bg.value"
+                        [title]="bg.label">
+                  <span class="bg-pick-label">{{ bg.label }}</span>
+                  @if (form.bgClass === bg.value) {
+                    <span class="bg-pick-check"><i class="ri-check-line"></i></span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ── DelayClass ── -->
+          <div class="form-group span-2">
+            <label class="form-label">
+              Animation <span class="form-hint">délai d'apparition</span>
+            </label>
+            <div class="delay-picker">
+              @for (d of delayClasses; track d.value) {
+                <button type="button" class="delay-btn"
+                        [class.active]="form.delayClass === d.value"
+                        (click)="form.delayClass = d.value">
+                  <i class="ri-time-line"></i>
+                  {{ d.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ── Images ── -->
+          <div class="form-group span-2">
+            <label class="form-label">
+              Images <span class="form-hint">JPEG · PNG · WebP</span>
+            </label>
+
+            <div class="file-drop">
+              <i class="ri-image-add-line"></i>
+              <span>Glisser ou cliquer pour sélectionner</span>
+              <span class="file-drop-hint">Plusieurs fichiers acceptés</span>
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp"
+                     (change)="onFileChange($event)" />
+            </div>
+
+            @if (filePreviews.length > 0) {
+              <div class="img-previews">
+                @for (src of filePreviews; track $index) {
+                  <div class="img-preview-item">
+                    <img [src]="src" alt="preview" />
+                    <button type="button" class="img-remove-btn"
+                            (click)="removeFile($index)">
+                      <i class="ri-close-line"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" [class.loading]="saving()"
+                [disabled]="saving()" (click)="save()">
+          @if (saving()) { <i class="ri-loader-4-line spin"></i> }
+          @else { <i class="ri-save-line"></i> }
+          {{ isEdit() ? 'Mettre à jour' : 'Créer le produit' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+<!-- ══════════════════════════════════════
+     DELETE CONFIRM
+══════════════════════════════════════ -->
+@if (deleteTarget()) {
+  <div class="modal-backdrop" (click)="deleteTarget.set(null)">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2 class="modal-title">Confirmer la suppression</h2>
+        <button class="modal-close" (click)="deleteTarget.set(null)">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="confirm-icon"><i class="ri-delete-bin-line"></i></div>
+        <p class="confirm-text">
+          Supprimer <strong>{{ deleteTarget()!.name }}</strong> ?
+          Toutes les images seront également supprimées. Action <strong>irréversible</strong>.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="deleteTarget.set(null)">Annuler</button>
+        <button class="btn-danger" (click)="doDelete()">
+          <i class="ri-delete-bin-line"></i> Supprimer définitivement
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

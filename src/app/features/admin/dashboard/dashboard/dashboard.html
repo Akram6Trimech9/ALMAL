@@ -1,0 +1,99 @@
+<div class="dashboard">
+
+  <div class="page-header">
+    <div>
+      <div class="page-eyebrow">Vue d'ensemble</div>
+      <h1 class="page-title">Tableau de bord</h1>
+    </div>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="stats-grid">
+    <a routerLink="/admin/products" class="stat-card stat-gold">
+      <div class="stat-icon"><i class="ri-shirt-line"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Produits</div>
+        <div class="stat-value">—</div>
+      </div>
+      <i class="ri-arrow-right-up-line stat-arrow"></i>
+    </a>
+
+    <a routerLink="/admin/collections" class="stat-card stat-blue">
+      <div class="stat-icon"><i class="ri-layout-grid-line"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Collections</div>
+        <div class="stat-value">{{ stats()?.length ?? '—' }}</div>
+      </div>
+      <i class="ri-arrow-right-up-line stat-arrow"></i>
+    </a>
+
+    <a routerLink="/admin/orders" class="stat-card stat-green">
+      <div class="stat-icon"><i class="ri-shopping-bag-line"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Commandes</div>
+        <div class="stat-value">—</div>
+      </div>
+      <i class="ri-arrow-right-up-line stat-arrow"></i>
+    </a>
+
+    <div class="stat-card stat-rose">
+      <div class="stat-icon"><i class="ri-money-euro-circle-line"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Revenus</div>
+        <div class="stat-value">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collections stats table -->
+  @if (stats()?.length) {
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Stats par collection</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Collection</th>
+              <th>Tag</th>
+              <th>Produits</th>
+              <th>Prix moyen</th>
+              <th>Min</th>
+              <th>Max</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of stats(); track row.collection.id) {
+              <tr>
+                <td><span class="col-name">{{ row.collection.name }}</span></td>
+                <td><span class="badge-tag">{{ row.collection.tag }}</span></td>
+                <td>{{ row.productCount }}</td>
+                <td>{{ row.avgPrice | number:'1.0-0' }} TND</td>
+                <td>{{ row.minPrice }} TND</td>
+                <td>{{ row.maxPrice }} TND</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Quick links -->
+  <div class="quick-links">
+    <a routerLink="/admin/products/new" class="quick-link">
+      <i class="ri-add-circle-line"></i>
+      <span>Ajouter un produit</span>
+    </a>
+    <a routerLink="/admin/collections/new" class="quick-link">
+      <i class="ri-add-circle-line"></i>
+      <span>Nouvelle collection</span>
+    </a>
+    <a routerLink="/admin/orders" class="quick-link">
+      <i class="ri-eye-line"></i>
+      <span>Voir les commandes</span>
+    </a>
+  </div>
+
+</div>

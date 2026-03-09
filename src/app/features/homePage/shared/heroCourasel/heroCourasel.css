@@ -1,0 +1,98 @@
+/* ─── SLIDE STRUCTURE ─── */
+.hero-slide {
+  min-width: 100%;
+  flex-shrink: 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+/* ─── SOLID BG (replaces background-image) ─── */
+.hero-slide-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.slide-1-bg { background: linear-gradient(135deg, #1a1a1a 0%, #2d2420 100%); }
+.slide-2-bg { background: linear-gradient(135deg, #f0ede8 0%, #d4cec5 100%); }
+.slide-3-bg { background: linear-gradient(135deg, #111 0%, #2a2a2a 100%); }
+
+/* ─── PRODUCT IMAGE — right side ─── */
+.hero-img-wrapper {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 55%;          /* takes right 55% of the slide */
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hero-product-img {
+  height: 90%;          /* tall product shot */
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;  /* keeps proportions, no crop */
+  object-position: bottom center;
+  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.4));
+  transition: transform 0.8s ease 0.3s;
+  transform: translateY(20px);
+}
+
+/* ken-burns style — image slides up on active */
+.hero-slide.active .hero-product-img {
+  transform: translateY(0);
+}
+
+/* slide-2 is light bg — image goes LEFT, text goes RIGHT */
+.slide-2 .hero-img-wrapper {
+  right: auto;
+  left: 0;
+}
+
+.slide-2 .hero-content {
+  margin-left: auto;
+}
+
+/* ─── TEXT OVERLAY — sits above image ─── */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: none; /* let clicks through to buttons */
+}
+
+.hero-overlay a,
+.hero-overlay button {
+  pointer-events: all;
+}
+
+/* gradient fade so text stays readable over the image */
+.slide-1-overlay { background: linear-gradient(to right, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.1) 65%, transparent); }
+.slide-2-overlay { background: linear-gradient(to left,  rgba(0,0,0,0.5) 35%, rgba(0,0,0,0.05) 65%, transparent); }
+.slide-3-overlay { background: linear-gradient(to right, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.1) 65%, transparent); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .hero-img-wrapper {
+    width: 100%;
+    opacity: 0.35;   /* fades image so text stays readable on mobile */
+  }
+
+  .slide-2 .hero-img-wrapper {
+    left: 0;
+    right: 0;
+  }
+
+  .slide-2 .hero-content {
+    margin-left: 0;
+  }
+}

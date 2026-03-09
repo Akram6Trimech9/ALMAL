@@ -1,0 +1,44 @@
+<section class="section collections">
+
+  <div class="section-header">
+    <div class="section-eyebrow">Univers</div>
+    <h2 class="section-title">Nos <em>Collections</em></h2>
+  </div>
+
+  @if (collections.length === 0) {
+    <p style="text-align:center;padding:40px;color:#999">Aucune collection trouvée.</p>
+  } @else {
+    <div class="collections-grid">
+      @for (col of collections; track trackById($index, col)) {
+        <a [routerLink]="['/boutiqueuid', col.id]" class="collection-card">
+
+          <div class="collection-card-bg"
+               [ngClass]="!col.bgImage?.url ? col.bgClass : ''"
+               [style.background-image]="col.bgImage?.url
+                 ? 'url(' + collectionSvc.imageUrl(col.bgImage!.url) + ')'
+                 : ''">
+          </div>
+
+          <div class="collection-card-overlay"></div>
+
+          @if (col.products?.[0]?.coverImage) {
+            <div class="collection-product-wrap">
+              <img [src]="collectionSvc.imageUrl(col.products![0].coverImage)"
+                   [alt]="col.name" class="collection-product-img" />
+            </div>
+          }
+
+          <div class="collection-info">
+            <span class="collection-tag">{{ col.tag }}</span>
+            <div class="collection-name">{{ col.name }}</div>
+            <div class="collection-link">
+              Découvrir <i class="ri-arrow-right-line"></i>
+            </div>
+          </div>
+
+        </a>
+      }
+    </div>
+  }
+
+</section>

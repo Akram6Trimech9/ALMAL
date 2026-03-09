@@ -1,0 +1,91 @@
+<div class="boutique-page">
+
+  @if (collection()) {
+    <div class="boutique-hero"
+         [ngClass]="!collection()!.bgImage?.url ? collection()!.bgClass : ''"
+         [style.background-image]="collection()!.bgImage?.url
+           ? 'url(' + imageUrl(collection()!.bgImage!.url) + ')'
+           : ''">
+      <div class="boutique-hero-overlay"></div>
+      <div class="boutique-hero-content">
+        <div class="boutique-eyebrow">{{ collection()!.tag }}</div>
+        <h1 class="boutique-title">{{ collection()!.name }}</h1>
+        <div class="boutique-count">
+          {{ products().length }} article{{ products().length !== 1 ? 's' : '' }}
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="boutique-body">
+
+    @if (allColors.length > 0) {
+      <div class="boutique-filters">
+        <span class="filter-label">Couleur</span>
+        <button class="color-filter-btn" [class.active]="activeColor() === null"
+                (click)="setColor(null)">Tout</button>
+        @for (c of allColors; track c) {
+          <button class="color-swatch-btn" [class.active]="activeColor() === c"
+                  [title]="c" (click)="setColor(c)">
+            <span class="color-swatch" [style.background]="colorStyle(c)"></span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="boutique-loading">
+        <i class="ri-loader-4-line spin"></i>
+      </div>
+
+    } @else if (filtered.length === 0) {
+      <div class="boutique-empty">
+        <i class="ri-inbox-line"></i>
+        <p>Aucun produit trouvé</p>
+      </div>
+
+    } @else {
+      <div class="products-grid">
+        @for (p of filtered; track p.id) {
+          <div class="product-card" [ngClass]="p.bgClass">
+
+            @if (p.badge) {
+              <span class="product-badge" [ngClass]="'badge-' + p.badge">
+                {{ p.badge }}
+              </span>
+            }
+
+            <div class="product-img-wrap">
+              @if (p.coverImage) {
+                <img [src]="imageUrl(p.coverImage)" [alt]="p.name" class="product-img" />
+              } @else {
+                <div class="product-icon-wrap">
+                  <i [class]="p.icon || 'ri-shirt-line'"></i>
+                </div>
+              }
+            </div>
+
+            <div class="product-info">
+              <div class="product-name">{{ p.name }}</div>
+              <div class="product-colors">
+                @for (c of p.colors; track c) {
+                  <span class="color-dot" [title]="c"
+                        [style.background]="colorStyle(c)"></span>
+                }
+              </div>
+              <div class="product-price-row">
+                <span class="product-price">{{ p.price }} TND</span>
+                @if (p.oldPrice) {
+                  <span class="product-old-price">{{ p.oldPrice }} TND</span>
+                }
+              </div>
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+
+</div>

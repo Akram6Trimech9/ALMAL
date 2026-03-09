@@ -1,0 +1,194 @@
+<div class="auth-page">
+
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <div class="auth-brand">
+        <div class="brand-logo">ALMALIKA</div>
+        <div class="brand-tagline">Espace Administration</div>
+      </div>
+
+      <div class="auth-steps">
+        <div class="auth-steps-title">Créer votre compte en</div>
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">01</div>
+            <div class="step-label">Renseignez vos informations</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <div class="step-num">02</div>
+            <div class="step-label">Choisissez un mot de passe sécurisé</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <div class="step-num">03</div>
+            <div class="step-label">Accédez à votre espace admin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-left-deco">
+        <div class="deco-ring deco-ring-1"></div>
+        <div class="deco-ring deco-ring-2"></div>
+        <div class="deco-line deco-line-v"></div>
+        <div class="deco-line deco-line-h"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel — form -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      @if (!success) {
+
+        <!-- Header -->
+        <div class="auth-form-header">
+          <div class="auth-eyebrow">Nouveau Compte</div>
+          <h1 class="auth-title">Inscription</h1>
+          <p class="auth-subtitle">Créez votre compte administrateur ALMALIKA</p>
+        </div>
+
+        <!-- Error -->
+        @if (error) {
+          <div class="auth-error">
+            <i class="ri-error-warning-line"></i>
+            <span>{{ error }}</span>
+          </div>
+        }
+
+        <!-- Form -->
+        <div class="auth-form">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nom complet</label>
+              <div class="input-wrap">
+                <i class="ri-user-line input-icon"></i>
+                <input
+                  type="text"
+                  class="form-input"
+                  placeholder="Votre nom"
+                  [(ngModel)]="form.name" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Rôle</label>
+              <div class="input-wrap">
+                <i class="ri-shield-line input-icon"></i>
+                <select class="form-input form-select" [(ngModel)]="form.role">
+                  <option value="admin">Admin</option>
+                  <option value="superadmin">Super Admin</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Adresse Email</label>
+            <div class="input-wrap">
+              <i class="ri-mail-line input-icon"></i>
+              <input
+                type="email"
+                class="form-input"
+                placeholder="admin@almalika.tn"
+                [(ngModel)]="form.email" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mot de Passe</label>
+            <div class="input-wrap">
+              <i class="ri-lock-line input-icon"></i>
+              <input
+                [type]="showPass ? 'text' : 'password'"
+                class="form-input"
+                placeholder="••••••••"
+                [(ngModel)]="form.password" />
+              <button type="button" class="input-toggle" (click)="showPass = !showPass">
+                <i [class]="showPass ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+              </button>
+            </div>
+
+            <!-- Strength indicator -->
+            @if (form.password.length > 0) {
+              <div class="strength-bar">
+                <div class="strength-track">
+                  <div
+                    class="strength-fill"
+                    [ngClass]="'strength-' + passwordStrength">
+                  </div>
+                </div>
+                <span class="strength-label" [ngClass]="'strength-' + passwordStrength">
+                  {{ passwordStrength === 'weak' ? 'Faible' : passwordStrength === 'medium' ? 'Moyen' : 'Fort' }}
+                </span>
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Confirmer le Mot de Passe</label>
+            <div class="input-wrap">
+              <i class="ri-lock-password-line input-icon"></i>
+              <input
+                type="password"
+                class="form-input"
+                [class.input-error]="passwordMismatch"
+                placeholder="••••••••"
+                [(ngModel)]="form.confirmPassword" />
+              @if (!passwordMismatch && form.confirmPassword.length > 0) {
+                <i class="ri-check-line input-check"></i>
+              }
+            </div>
+            @if (passwordMismatch) {
+              <span class="field-error">Les mots de passe ne correspondent pas</span>
+            }
+          </div>
+
+          <button
+            class="btn-auth"
+            [class.loading]="loading"
+            (click)="onSubmit()">
+            @if (loading) {
+              <i class="ri-loader-4-line spin"></i>
+              <span>Création du compte...</span>
+            } @else {
+              <span>Créer le Compte</span>
+              <i class="ri-arrow-right-line"></i>
+            }
+          </button>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-form-footer">
+          <span>Déjà un compte ?</span>
+          <a routerLink="/admin/malikastore/login" class="auth-link">Se connecter</a>
+        </div>
+
+      } @else {
+
+        <!-- Success state -->
+        <div class="auth-success">
+          <div class="success-icon">
+            <i class="ri-check-line"></i>
+          </div>
+          <div class="success-number">✓</div>
+          <h2 class="success-title">Compte créé !</h2>
+          <p class="success-desc">
+            Votre compte administrateur a été créé avec succès.<br>
+            Redirection vers la connexion...
+          </p>
+          <div class="success-bar">
+            <div class="success-bar-fill"></div>
+          </div>
+        </div>
+
+      }
+
+    </div>
+  </div>
+
+</div>

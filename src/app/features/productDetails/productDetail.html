@@ -1,0 +1,128 @@
+<div class="pd-page">
+
+  @if (loading()) {
+    <div class="pd-loading"><i class="ri-loader-4-line spin"></i></div>
+  }
+
+  @if (!loading() && product()) {
+    <div class="pd-container">
+
+      <!-- ── Back ── -->
+      <a [routerLink]="['/boutique', $any(product()!.category)?.id || '']"
+         class="pd-back">
+        <i class="ri-arrow-left-line"></i> Retour
+      </a>
+
+      <div class="pd-layout">
+
+        <!-- ── Gallery ── -->
+        <div class="pd-gallery">
+
+          <!-- Thumbnails -->
+          <div class="pd-thumbs">
+            @for (img of product()!.images; track img._id) {
+              <div class="pd-thumb"
+                   [class.active]="activeImage() === resolveUrl(img.url)"
+                   (click)="setImage(img.url)">
+                <img [src]="resolveUrl(img.url)" [alt]="img.alt || product()!.name" />
+              </div>
+            }
+          </div>
+
+          <!-- Main image -->
+          <div class="pd-main-img">
+            @if (activeImage()) {
+              <img [src]="activeImage()" [alt]="product()!.name" />
+            } @else {
+              <div class="pd-icon-fallback">
+                <i [class]="product()!.icon || 'ri-shirt-line'"></i>
+              </div>
+            }
+            @if (product()!.badge) {
+              <span class="pd-badge" [ngClass]="'badge-' + product()!.badge">
+                {{ product()!.badgeText || product()!.badge }}
+              </span>
+            }
+          </div>
+
+        </div>
+
+        <!-- ── Info ── -->
+        <div class="pd-info">
+
+          <div class="pd-eyebrow">{{ categoryName }}</div>
+          <h1 class="pd-title">{{ product()!.name }}</h1>
+
+          <div class="pd-price-row">
+            <span class="pd-price">{{ product()!.price }} TND</span>
+            @if (product()!.oldPrice) {
+              <span class="pd-old-price">{{ product()!.oldPrice }} TND</span>
+              <span class="pd-discount">
+                -{{ ((1 - product()!.price / product()!.oldPrice!) * 100) | number:'1.0-0' }}%
+              </span>
+            }
+          </div>
+
+          <!-- Colors -->
+          @if (product()!.colors.length > 0) {
+            <div class="pd-section">
+              <div class="pd-section-label">
+                Couleur — <span class="pd-selected-label">{{ selectedColor() }}</span>
+              </div>
+              <div class="pd-colors">
+                @for (c of product()!.colors; track c) {
+                  <button class="pd-color-btn"
+                          [class.active]="selectedColor() === c"
+                          [title]="c"
+                          (click)="selectedColor.set(c)">
+                    <span class="pd-color-swatch"
+                          [style.background]="colorStyle(c)"></span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Sizes -->
+          <div class="pd-section">
+            <div class="pd-section-label">Taille</div>
+            <div class="pd-sizes">
+              @for (s of sizes; track s) {
+                <button class="pd-size-btn"
+                        [class.active]="selectedSize() === s"
+                        (click)="selectedSize.set(s)">
+                  {{ s }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="pd-section">
+            <div class="pd-section-label">Quantité</div>
+            <div class="pd-qty">
+              <button class="pd-qty-btn" (click)="decrement()">
+                <i class="ri-subtract-line"></i>
+              </button>
+              <span class="pd-qty-value">{{ quantity() }}</span>
+              <button class="pd-qty-btn" (click)="increment()">
+                <i class="ri-add-line"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <button class="pd-add-btn" [class.added]="added()" (click)="addToCart()">
+            @if (added()) {
+              <i class="ri-check-line"></i> Ajouté !
+            } @else {
+              <i class="ri-shopping-bag-line"></i> Ajouter au Panier
+            }
+          </button>
+
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

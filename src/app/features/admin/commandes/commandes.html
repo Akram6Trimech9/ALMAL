@@ -1,0 +1,374 @@
+<div class="adm-page">
+
+  <!-- ── Header ── -->
+  <div class="page-header">
+    <div>
+      <div class="page-eyebrow">Gestion</div>
+      <h1 class="page-title">Commandes</h1>
+    </div>
+  </div>
+
+  <!-- ── Feedback ── -->
+  @if (successMsg()) {
+    <div class="alert alert-success">
+      <i class="ri-check-line"></i> {{ successMsg() }}
+    </div>
+  }
+  @if (orderSvc.error()) {
+    <div class="alert alert-error">
+      <i class="ri-error-warning-line"></i> {{ orderSvc.error() }}
+    </div>
+  }
+
+  <!-- ── Stats row ── -->
+  <div class="order-stats-row">
+    @for (card of statCards(); track card.label) {
+      <div class="order-stat-card" [ngClass]="'osc-' + card.color">
+        <i [class]="card.icon + ' osc-icon'"></i>
+        <div>
+          <div class="osc-value">{{ card.value }}</div>
+          <div class="osc-label">{{ card.label }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ── Toolbar ── -->
+  <div class="orders-toolbar">
+
+    <div class="search-wrap">
+      <i class="ri-search-line search-icon"></i>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Rechercher par nom, email, téléphone..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)" />
+      @if (searchQuery()) {
+        <button class="search-clear" (click)="onSearch('')">
+          <i class="ri-close-line"></i>
+        </button>
+      }
+    </div>
+
+    <div class="filter-tabs">
+      @for (s of statusOptions; track s) {
+        <button
+          class="filter-tab"
+          [class.active]="activeStatus() === s"
+          (click)="setStatus(s)">
+          {{ s === 'all' ? 'Toutes' : label(s) }}
+        </button>
+      }
+    </div>
+
+  </div>
+
+  <!-- ── Table ── -->
+  <div class="table-wrap">
+
+    @if (orderSvc.loading()) {
+      <div class="table-loading">
+        <i class="ri-loader-4-line spin"></i>
+        Chargement des commandes...
+      </div>
+
+    } @else if (orderSvc.orders().length === 0) {
+      <div class="empty-state">
+        <i class="ri-shopping-bag-line"></i>
+        <p>Aucune commande trouvée</p>
+        @if (searchQuery()) {
+          <button class="btn-secondary" (click)="onSearch('')">
+            Effacer la recherche
+          </button>
+        }
+      </div>
+
+    } @else {
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Client</th>
+            <th>Articles</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of orderSvc.orders(); track o.id) {
+            <tr class="row-clickable" (click)="openDetail(o)">
+
+              <td>
+                <span class="order-ref">#{{ o.id.slice(-6).toUpperCase() }}</span>
+              </td>
+
+              <td>
+                <div class="client-info">
+                  <span class="client-name">{{ o.customerName }}</span>
+                  <span class="client-sub">{{ o.customerEmail || o.phone }}</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="items-count">
+                  {{ o.items.length }} article{{ o.items.length > 1 ? 's' : '' }}
+                </span>
+              </td>
+
+              <td><span class="price-main">{{ o.total }} TND</span></td>
+
+              <td>
+                <span class="date-text">{{ o.createdAt | date:'dd/MM/yy' }}</span>
+              </td>
+
+              <td>
+                <span class="status-badge" [ngClass]="'status-' + o.status">
+                  {{ label(o.status) }}
+                </span>
+              </td>
+
+              <td>
+                <div class="row-actions" (click)="$event.stopPropagation()">
+
+                  <div class="status-select-wrap" [class.updating]="statusUpdating() === o.id">
+                    @if (statusUpdating() === o.id) {
+                      <i class="ri-loader-4-line spin select-spinner"></i>
+                    }
+                    <select
+                      class="status-select"
+                      [value]="o.status"
+                      (change)="onStatusChange(o, $any($event.target).value)">
+                      @for (s of statusOptions.slice(1); track s) {
+                        <option [value]="s" [selected]="o.status === s">
+                          {{ label(s) }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <button class="btn-icon btn-edit" title="Détail" (click)="openDetail(o)">
+                    <i class="ri-eye-line"></i>
+                  </button>
+
+                  <button class="btn-icon btn-del" title="Supprimer" (click)="confirmDelete(o)">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- ── Pagination ── -->
+      @if (orderSvc.meta().pages > 1) {
+        <div class="pagination">
+
+          <button
+            class="page-btn"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)">
+            <i class="ri-arrow-left-s-line"></i>
+          </button>
+
+          @for (p of pages; track p) {
+            <button
+              class="page-btn"
+              [class.active]="currentPage() === p"
+              (click)="goToPage(p)">
+              {{ p }}
+            </button>
+          }
+
+          <button
+            class="page-btn"
+            [disabled]="currentPage() === orderSvc.meta().pages"
+            (click)="goToPage(currentPage() + 1)">
+            <i class="ri-arrow-right-s-line"></i>
+          </button>
+
+          <span class="page-info">
+            {{ (currentPage() - 1) * orderSvc.meta().limit + 1 }}–{{ Math.min(currentPage() * orderSvc.meta().limit, orderSvc.meta().total) }}
+            sur {{ orderSvc.meta().total }}
+          </span>
+
+        </div>
+      }
+    }
+
+  </div>
+
+  <!-- ── Order detail modal ── -->
+  @if (selectedOrder()) {
+    <div class="modal-backdrop" (click)="closeDetail()">
+      <div class="modal modal-lg" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">Commande</div>
+            <h2 class="modal-title">
+              #{{ selectedOrder()!.id.slice(-6).toUpperCase() }}
+              <span class="status-badge ml" [ngClass]="'status-' + selectedOrder()!.status">
+                {{ label(selectedOrder()!.status) }}
+              </span>
+            </h2>
+          </div>
+          <button class="modal-close" (click)="closeDetail()">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+
+          <!-- Customer -->
+          <div class="detail-section">
+            <div class="detail-section-title">
+              <i class="ri-user-line"></i> Informations client
+            </div>
+            <div class="detail-grid-4">
+              <div class="detail-field">
+                <div class="detail-label">Nom</div>
+                <div class="detail-value">{{ selectedOrder()!.customerName }}</div>
+              </div>
+              <div class="detail-field">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ selectedOrder()!.customerEmail || '—' }}</div>
+              </div>
+              <div class="detail-field">
+                <div class="detail-label">Téléphone</div>
+                <div class="detail-value">{{ selectedOrder()!.phone || '—' }}</div>
+              </div>
+              <div class="detail-field">
+                <div class="detail-label">Date</div>
+                <div class="detail-value">
+                  {{ selectedOrder()!.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address -->
+@if (selectedOrder()!.address.city) {
+            <div class="detail-section">
+              <div class="detail-section-title">
+                <i class="ri-map-pin-line"></i> Adresse de livraison
+              </div>
+              <div class="detail-address">
+                {{ selectedOrder()!.address.street }},
+                {{ selectedOrder()!.address.zip }} {{ selectedOrder()!.address.city }},
+                {{ selectedOrder()!.address.country }}
+              </div>
+            </div>
+          }
+
+          <!-- Items -->
+          <div class="detail-section">
+            <div class="detail-section-title">
+              <i class="ri-shopping-bag-line"></i>
+              Articles ({{ selectedOrder()!.items.length }})
+            </div>
+            <div class="order-items-list">
+              @for (item of selectedOrder()!.items; track item.name) {
+                <div class="order-item-row">
+                  <div class="oi-thumb">
+@if (item.product.coverImage) {
+                      <img [src]="item.product.coverImage" [alt]="item.name" />
+                    } @else {
+<i [class]="item.product.icon || 'ri-shirt-line'"></i>
+                    }
+                  </div>
+                  <div class="oi-info">
+                    <span class="oi-name">{{ item.name }}</span>
+                  </div>
+                  <span class="oi-qty">× {{ item.quantity }}</span>
+                  <span class="oi-unit">{{ item.price }} TND</span>
+                  <span class="oi-total price-main">
+                    {{ item.price * item.quantity }} TND
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Totals -->
+          <div class="order-totals">
+            <div class="totals-row">
+              <span>Sous-total</span>
+              <span>{{ selectedOrder()!.subtotal }} TND</span>
+            </div>
+            <div class="totals-row">
+              <span>Livraison</span>
+              <span>{{ selectedOrder()!.shipping }} TND</span>
+            </div>
+            <div class="totals-row totals-total">
+              <span>Total</span>
+              <span class="price-main">{{ selectedOrder()!.total }} TND</span>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          @if (selectedOrder()!.notes) {
+            <div class="detail-section">
+              <div class="detail-section-title">
+                <i class="ri-sticky-note-line"></i> Notes
+              </div>
+              <div class="detail-notes">{{ selectedOrder()!.notes }}</div>
+            </div>
+          }
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-danger" (click)="confirmDelete(selectedOrder()!)">
+            <i class="ri-delete-bin-line"></i> Supprimer
+          </button>
+          <button class="btn-secondary" (click)="closeDetail()">Fermer</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- ── Delete confirm ── -->
+  @if (deleteTarget()) {
+    <div class="modal-backdrop" (click)="deleteTarget.set(null)">
+      <div class="modal modal-sm" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <h2 class="modal-title">Confirmer la suppression</h2>
+          <button class="modal-close" (click)="deleteTarget.set(null)">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="confirm-text">
+            Supprimer la commande
+            <strong>#{{ deleteTarget()!.id.slice(-6).toUpperCase() }}</strong>
+            de <strong>{{ deleteTarget()!.customerName }}</strong> ?
+            Cette action est irréversible.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="deleteTarget.set(null)">Annuler</button>
+          <button class="btn-danger" [class.loading]="deleting()" (click)="doDelete()">
+            @if (deleting()) {
+              <i class="ri-loader-4-line spin"></i>
+            } @else {
+              <i class="ri-delete-bin-line"></i>
+            }
+            Supprimer
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

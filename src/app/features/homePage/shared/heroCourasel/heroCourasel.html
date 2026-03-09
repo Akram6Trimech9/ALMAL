@@ -1,0 +1,78 @@
+<section class="hero" id="hero">
+
+  <div class="hero-slides" #slidesTrack>
+
+    @for (slide of slides; track trackByIndex($index)) {
+      <div [ngClass]="['hero-slide', slide.modifier, isActive($index) ? 'active' : '']">
+
+        <div class="hero-slide-bg" [ngClass]="slide.bgClass"></div>
+
+        <div class="hero-img-wrapper">
+          <img [src]="slide.bgImage" [alt]="slide.label" class="hero-product-img" />
+        </div>
+
+        <div class="hero-overlay" [ngClass]="slide.modifier + '-overlay'">
+          <div class="hero-content">
+
+            <span class="hero-label">{{ slide.label }}</span>
+
+            <h1 class="hero-title" [innerHTML]="safeTitle(slide.title)"></h1>
+
+            <p class="hero-sub">{{ slide.subtitle }}</p>
+
+   <div class="hero-ctas">
+  @for (cta of slide.ctas; track cta.text) {
+    @if (cta.type === 'primary') {
+      <a [href]="cta.href" class="btn-primary-hero">
+        {{ cta.text }}
+      </a>
+    } @else {
+      <a [href]="cta.href" class="btn-ghost-hero">
+        {{ cta.text }}
+        <i class="ri-arrow-right-line"></i>
+      </a>
+    }
+  }
+</div>
+
+          </div>
+        </div>
+
+      </div>
+    }
+
+  </div>
+
+  <div class="hero-nav">
+    @for (slide of slides; track trackByIndex($index)) {
+      <button
+        class="hero-dot"
+        [class.active]="isActive($index)"
+        (click)="goToSlide($index)">
+      </button>
+    }
+  </div>
+
+  <div class="hero-arrows">
+    <button class="hero-arrow" (click)="changeSlide(-1)">
+      <i class="ri-arrow-left-s-line"></i>
+    </button>
+    <button class="hero-arrow" (click)="changeSlide(1)">
+      <i class="ri-arrow-right-s-line"></i>
+    </button>
+  </div>
+
+  <div class="scroll-indicator">
+    <span> </span>
+    <div class="scroll-line"></div>
+  </div>
+
+</section>
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    @for (item of marqueeItems; track trackByIndex($index)) {
+      <span class="marquee-item">{{ item }} <span class="dot">✦</span></span>
+    }
+  </div>
+</div>

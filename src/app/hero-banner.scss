@@ -1,0 +1,162 @@
+/* Hero Banner Styles - Simple Carousel */
+
+.hero-banner {
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-owl {
+  position: relative;
+  margin: 0;
+}
+
+.hero-slide {
+  position: relative;
+  height: auto;
+  min-height: 400px;
+  overflow: hidden;
+  display: block;
+
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+}
+
+/* Remove overlay styles - not needed for simple carousel */
+
+/* Owl Carousel Navigation */
+.hero-owl {
+  .owl-nav {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    transform: translateY(-50%);
+    z-index: 10;
+    pointer-events: none;
+
+    button {
+      pointer-events: all;
+      background-color: rgba(0, 0, 0, 0.6);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 24px;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.9);
+        transform: scale(1.1);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  .owl-dots {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+
+    .owl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.8);
+      }
+
+      &.active {
+        background-color: #fff;
+      }
+    }
+  }
+}
+
+/* Animations - keep basic transitions */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-slide {
+    min-height: 300px;
+  }
+
+  .hero-owl .owl-nav button {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-slide {
+    min-height: 250px;
+  }
+
+  .hero-owl {
+    .owl-nav {
+      padding: 0 10px;
+
+      button {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+      }
+    }
+
+    .owl-dots {
+      bottom: 10px;
+      gap: 8px;
+
+      .owl-dot {
+        width: 10px;
+        height: 10px;
+      }
+    }
+  }
+}

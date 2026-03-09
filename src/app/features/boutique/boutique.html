@@ -1,0 +1,164 @@
+<!-- ── PAGE HEADER ── -->
+<section class="boutique-header">
+  <div class="boutique-header-inner reveal">
+    <div class="boutique-eyebrow">Notre Boutique</div>
+    <h1 class="boutique-title">Toutes nos <em>Créations</em></h1>
+    <p class="boutique-sub">
+      Découvrez l'intégralité de notre collection — robes, abayas, tenues enfant
+    </p>
+  </div>
+</section>
+
+<!-- ── FILTER BAR ── -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+
+    <div class="filter-tabs">
+      @for (f of filters; track f.key) {
+        <button
+          class="filter-tab"
+          [class.active]="activeFilter() === f.key"
+          (click)="setFilter(f.key)">
+          {{ f.label }}
+          <span class="filter-tab-count">({{ countFor(f.key) }})</span>
+        </button>
+      }
+    </div>
+
+    <div class="filter-result-count">
+      @if (!loading()) {
+        {{ filteredProducts().length }}
+        pièce{{ filteredProducts().length > 1 ? 's' : '' }}
+      }
+    </div>
+
+  </div>
+</div>
+
+<!-- ── PRODUCTS GRID ── -->
+<section class="boutique-products section">
+  <div class="boutique-grid">
+
+    <!-- Loading -->
+    @if (loading()) {
+      @for (i of [1,2,3,4,5,6,7,8]; track i) {
+        <div class="product-skeleton reveal">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    }
+
+    <!-- Error -->
+    @if (hasError()) {
+      <div class="boutique-error reveal">
+        <i class="ri-error-warning-line"></i>
+        <p>Impossible de charger les produits</p>
+        <button class="btn-retry" (click)="retry()">
+          <i class="ri-refresh-line"></i> Réessayer
+        </button>
+      </div>
+    }
+
+    <!-- Empty -->
+    @if (!loading() && !hasError() && filteredProducts().length === 0) {
+      <div class="empty-state reveal">
+        <i class="ri-shopping-bag-line"></i>
+        <p>Aucun produit dans cette catégorie</p>
+      </div>
+    }
+
+    <!-- Products -->
+    @if (!loading() && !hasError()) {
+      @for (product of filteredProducts(); track trackById($index, product)) {
+        <app-single-product
+          [product]="product"
+          (quickView)="onQuickView($event)">
+        </app-single-product>
+      }
+    }
+
+  </div>
+</section>
+
+<!-- ── QUICK VIEW MODAL ── -->
+@if (quickViewOpen && quickViewProduct) {
+  <div class="modal-overlay open" (click)="closeQuickView()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <button class="modal-close" (click)="closeQuickView()">
+        <i class="ri-close-line"></i>
+      </button>
+
+      <div class="modal-body-inner">
+
+        <div class="modal-img-side">
+          @if (getCoverImage(quickViewProduct)) {
+            <img
+              [src]="getCoverImage(quickViewProduct)"
+              [alt]="quickViewProduct.name"
+              class="modal-product-img" />
+          } @else {
+            <i [class]="quickViewProduct.icon || 'ri-shirt-line'"
+               style="font-size:7rem; color:var(--grey-mid)"></i>
+          }
+        </div>
+
+        <div class="modal-info-side">
+          <div class="modal-eyebrow">Aperçu Rapide</div>
+          <h2 class="modal-product-name">{{ quickViewProduct.name }}</h2>
+          <div class="modal-product-meta">
+            {{ getCategoryName(quickViewProduct) }} · Fabriqué en Tunisie
+          </div>
+
+          <div class="modal-product-pricing">
+            <span class="modal-price-main">{{ quickViewProduct.price }} TND</span>
+            @if (quickViewProduct.oldPrice) {
+              <span class="modal-price-old">{{ quickViewProduct.oldPrice }} TND</span>
+            }
+          </div>
+
+          <p class="modal-product-desc">
+            Une pièce d'exception conçue avec soin, alliant élégance et confort pour
+            sublimer chaque silhouette au quotidien comme lors des grandes occasions.
+          </p>
+
+@if (quickViewProduct.colors.length > 0) {
+            <div class="modal-label">Couleur</div>
+            <div class="modal-colors">
+              @for (color of quickViewProduct.colors!; track color) {
+                <span
+                  class="modal-color-dot"
+                  [title]="color"
+                  [style.background]="
+                    color === 'black'                      ? '#0a0a0a' :
+                    color === 'white' || color === 'ivory' ? '#f8f6f2' :
+                    color === 'taupe'                      ? '#b5a99a' :
+                    color === 'charcoal'                   ? '#3a3530' :
+                    color === 'beige'                      ? '#d4c5a9' : color
+                  ">
+                </span>
+              }
+            </div>
+          }
+
+          <div class="modal-label">Taille</div>
+          <div class="modal-sizes">
+            @for (size of ['XS','S','M','L','XL']; track size) {
+              <button class="size-btn" [class.active]="size === 'M'">{{ size }}</button>
+            }
+          </div>
+
+          <a href="#" class="modal-size-guide">Guide des tailles →</a>
+
+          <button class="btn-add-cart">
+            <i class="ri-shopping-bag-line"></i>
+            Ajouter au Panier
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}

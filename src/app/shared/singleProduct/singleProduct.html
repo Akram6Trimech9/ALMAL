@@ -1,0 +1,71 @@
+<div
+  class="product-card"
+  [ngClass]="product.delayClass ? ['reveal', product.delayClass] : ['reveal']"
+  (click)="goToProduct()">
+
+  <!-- ── Image area ── -->
+  <div class="product-image-wrap" [ngClass]="product.bgClass">
+
+    @if (displayImage) {
+      <img [src]="displayImage" [alt]="product.name" class="product-img" />
+    } @else {
+      <div class="product-img-placeholder">
+        <i [class]="(product.icon || 'ri-shirt-line') + ' dress-icon'"></i>
+      </div>
+    }
+
+    @if (product.badge) {
+      <span class="product-badge" [ngClass]="product.badge">
+        {{ product.badgeText || product.badge }}
+      </span>
+    }
+
+    <div class="product-actions" (click)="$event.stopPropagation()">
+      <button class="product-action-btn" title="Aperçu rapide" (click)="onQuickView()">
+        <i class="ri-eye-line"></i>
+      </button>
+      <button class="product-action-btn" title="Ajouter au panier" (click)="addToCart()">
+        <i class="ri-shopping-bag-line"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── Info area ── -->
+  <div class="product-info">
+
+    <span class="product-name">{{ product.name }}</span>
+    <div class="product-category">{{ categoryName }}</div>
+
+    <div class="product-footer">
+
+      <div class="product-price">
+        @if (product.oldPrice) {
+          <span class="old-price">{{ product.oldPrice }} TND</span>
+        }
+        <span class="current-price">{{ product.price }} TND</span>
+      </div>
+
+      @if (product.colors.length > 0) {
+        <div class="product-colors">
+          @for (color of product.colors; track color) {
+            <div
+              class="color-dot"
+              [class.selected]="selectedColor === color"
+              [title]="color"
+              [style.background]="
+                color === 'black'                     ? '#0a0a0a' :
+                color === 'white' || color === 'ivory' ? '#f8f6f2' :
+                color === 'taupe'                     ? '#b5a99a' :
+                color === 'charcoal'                  ? '#3a3530' :
+                color === 'beige'                     ? '#d4c5a9' : color"
+              (click)="$event.stopPropagation(); selectedColor = color">
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+
+</div>

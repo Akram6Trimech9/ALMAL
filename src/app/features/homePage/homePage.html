@@ -1,0 +1,9 @@
+<app-hero-carousel></app-hero-carousel>
+
+@if (!loading()) {
+  <app-collections  [collections]="collections()"></app-collections>
+  <app-last-peaces  [products]="products()"></app-last-peaces>
+}
+
+<app-promo-banner></app-promo-banner>
+<app-features-strip></app-features-strip>

@@ -1,0 +1,223 @@
+import { Component, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { ProductService, ProductForm } from '../../../core/services/product.service';
+import { CollectionService, Collection } from '../../../core/services/collection.service';
+import { Product } from '../../../core/interfaces/Product';
+
+// ── Predefined helpers ────────────────────────────────────────────────────────
+
+export const BG_CLASSES = [
+  { value: 'prod-bg-1', label: 'Sombre Charbon',   preview: 'linear-gradient(135deg,#1c1c1c,#2a2520)' },
+  { value: 'prod-bg-2', label: 'Crème Ivoire',     preview: 'linear-gradient(135deg,#f5f0e8,#e8e0d0)' },
+  { value: 'prod-bg-3', label: 'Anthracite',       preview: 'linear-gradient(135deg,#2d2d2d,#1a1a1a)' },
+  { value: 'prod-bg-4', label: 'Sable Rosé',       preview: 'linear-gradient(135deg,#f0ece4,#e0d8cc)' },
+  { value: 'prod-bg-5', label: 'Nuit Profonde',    preview: 'linear-gradient(135deg,#0d0d1a,#1a1a2e)' },
+  { value: 'prod-bg-6', label: 'Taupe Chaud',      preview: 'linear-gradient(135deg,#b5a99a,#8a7d6e)' },
+];
+
+export const PRESET_COLORS: { name: string; hex: string }[] = [
+  { name: 'black',    hex: '#0a0a0a' },
+  { name: 'white',    hex: '#ffffff' },
+  { name: 'ivory',    hex: '#f8f6f2' },
+  { name: 'taupe',    hex: '#b5a99a' },
+  { name: 'charcoal', hex: '#3a3530' },
+  { name: 'beige',    hex: '#d4c5a9' },
+  { name: 'navy',     hex: '#1a2744' },
+  { name: 'burgundy', hex: '#6b2737' },
+  { name: 'camel',    hex: '#c19a6b' },
+  { name: 'sage',     hex: '#8a9e85' },
+];
+
+export const DELAY_CLASSES = [
+  { value: '',               label: 'Aucun délai' },
+  { value: 'reveal-delay-1', label: 'Délai 1 — 100ms' },
+  { value: 'reveal-delay-2', label: 'Délai 2 — 200ms' },
+  { value: 'reveal-delay-3', label: 'Délai 3 — 300ms' },
+];
+
+export const ICON_PRESETS = [
+  { value: 'ri-shirt-line',      label: 'Chemise' },
+  { value: 'ri-t-shirt-line',    label: 'T-shirt' },
+  { value: 'ri-women-line',      label: 'Robe femme' },
+  { value: 'ri-men-line',        label: 'Homme' },
+  { value: 'ri-handbag-line',    label: 'Sac à main' },
+  { value: 'ri-shoes-line',      label: 'Chaussures' },
+  { value: 'ri-sun-line',        label: 'Été' },
+  { value: 'ri-leaf-line',       label: 'Nature' },
+];
+
+@Component({
+  selector: 'app-admin-products',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './product.html',
+  styleUrl: './products.css',
+})
+export class AdminProducts implements OnInit {
+
+  products    = signal<Product[]>([]);
+  collections = signal<Collection[]>([]);
+  loading     = signal(true);
+  saving      = signal(false);
+  error       = signal('');
+  success     = signal('');
+
+  showModal    = signal(false);
+  isEdit       = signal(false);
+  deleteTarget = signal<Product | null>(null);
+
+  selectedFiles: File[]  = [];
+  filePreviews:  string[] = [];
+  selectedColors: string[] = [];
+  form: ProductForm = this.emptyForm();
+
+  // expose helpers to template
+  readonly bgClasses    = BG_CLASSES;
+  readonly presetColors = PRESET_COLORS;
+  readonly delayClasses = DELAY_CLASSES;
+  readonly iconPresets  = ICON_PRESETS;
+
+  constructor(
+    private productSvc:    ProductService,
+    private collectionSvc: CollectionService,
+  ) {}
+
+  ngOnInit(): void {
+    this.load();
+    this.collectionSvc.getAll().subscribe({
+      next: data => this.collections.set(data),
+    });
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.productSvc.getAll().subscribe({
+      next:  data => { this.products.set(data); this.loading.set(false); },
+      error: ()   => this.loading.set(false),
+    });
+  }
+
+  openCreate(): void {
+    this.form           = this.emptyForm();
+    this.selectedColors = [];
+    this.selectedFiles  = [];
+    this.filePreviews   = [];
+    this.isEdit.set(false);
+    this.error.set('');
+    this.showModal.set(true);
+  }
+
+  openEdit(p: Product): void {
+    this.form = {
+      id:         p.id || p._id,
+      name:       p.name,
+      category:   typeof p.category === 'object' ? (p.category as any)?.id ?? '' : p.category ?? '',
+      price:      p.price,
+      oldPrice:   p.oldPrice ?? '',
+      badge:      p.badge    ?? '',
+      badgeText:  p.badgeText ?? '',
+      bgClass:    p.bgClass,
+      icon:       p.icon,
+      delayClass: p.delayClass ?? '',
+    };
+    this.selectedColors = [...(p.colors ?? [])];
+    this.selectedFiles  = [];
+    this.filePreviews   = [];
+    this.isEdit.set(true);
+    this.error.set('');
+    this.showModal.set(true);
+  }
+
+  closeModal(): void {
+    this.showModal.set(false);
+    this.error.set('');
+  }
+
+  // Colors
+  toggleColor(name: string): void {
+    const idx = this.selectedColors.indexOf(name);
+    if (idx >= 0) this.selectedColors.splice(idx, 1);
+    else          this.selectedColors.push(name);
+  }
+
+  hasColor(name: string): boolean {
+    return this.selectedColors.includes(name);
+  }
+
+  // Files
+  onFileChange(e: Event): void {
+    const input = e.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    this.selectedFiles = files;
+    this.filePreviews  = files.map(f => URL.createObjectURL(f));
+  }
+
+  removeFile(i: number): void {
+    this.selectedFiles.splice(i, 1);
+    this.filePreviews.splice(i, 1);
+  }
+
+  // BgClass preview
+  getBgPreview(val: string): string {
+    return this.bgClasses.find(b => b.value === val)?.preview ?? '#161616';
+  }
+
+  save(): void {
+    if (!this.form.name || !this.form.category || !this.form.price) {
+      this.error.set('Nom, collection et prix sont requis.');
+      return;
+    }
+    if (this.selectedColors.length === 0) {
+      this.error.set('Sélectionnez au moins une couleur.');
+      return;
+    }
+    this.error.set('');
+    this.saving.set(true);
+
+    const req$ = this.isEdit()
+      ? this.productSvc.update(this.form.id!, this.form, this.selectedColors, this.selectedFiles)
+      : this.productSvc.create(this.form, this.selectedColors, this.selectedFiles);
+
+    req$.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.showModal.set(false);
+        this.success.set(this.isEdit() ? 'Produit mis à jour.' : 'Produit créé.');
+        this.load();
+        setTimeout(() => this.success.set(''), 3000);
+      },
+      error: (err: any) => {
+        this.saving.set(false);
+        this.error.set(err.error?.message || 'Une erreur est survenue.');
+      },
+    });
+  }
+
+  confirmDelete(p: Product): void { this.deleteTarget.set(p); }
+
+  doDelete(): void {
+    const p = this.deleteTarget();
+    if (!p) return;
+    this.productSvc.remove(p.id || p._id!).subscribe({
+      next: () => {
+        this.deleteTarget.set(null);
+        this.success.set('Produit supprimé.');
+        this.load();
+        setTimeout(() => this.success.set(''), 3000);
+      },
+      error: (err: any) => {
+        this.deleteTarget.set(null);
+        this.error.set(err.error?.message || 'Erreur lors de la suppression.');
+      },
+    });
+  }
+
+  getCategoryName(p: Product): string { return this.productSvc.getCategoryName(p); }
+  getCoverImage(p: Product):   string { return this.productSvc.getCoverImage(p); }
+
+  private emptyForm(): ProductForm {
+    return { name:'', category:'', price:'', oldPrice:'', badge:'', badgeText:'', bgClass:'prod-bg-1', icon:'ri-shirt-line', delayClass:'' };
+  }
+}

@@ -1,0 +1,73 @@
+<div class="admin-shell"
+     [class.sidebar-collapsed]="!sidebarOpen() && !isMobile()"
+     [class.sidebar-open]="sidebarOpen() && isMobile()">
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <div class="sidebar-brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <div class="brand-name">ALMALIKA</div>
+          <div class="brand-role">Administration</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu principal">
+        <div class="nav-label-section">Navigation</div>
+
+        <a *ngFor="let item of navItems"
+           [routerLink]="item.path"
+           class="nav-item"
+           [class.active]="isActive(item.path)"
+           [attr.data-tip]="item.label"
+           (click)="onNavClick()"
+           [attr.aria-current]="isActive(item.path) ? 'page' : null">
+          <i [class]="isActive(item.path) ? item.iconActive : item.icon"></i>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-avatar">{{ auth.user()?.name?.charAt(0)?.toUpperCase() }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ auth.user()?.name }}</div>
+          <div class="user-role">{{ auth.user()?.role }}</div>
+        </div>
+        <button class="btn-logout" (click)="logout()" title="Se déconnecter">
+          <i class="ri-logout-box-r-line"></i>
+        </button>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+
+    <header class="admin-topbar">
+      <button class="btn-toggle" (click)="toggle()"
+              [attr.aria-label]="sidebarOpen() ? 'Réduire' : 'Ouvrir'">
+        <i [class]="sidebarOpen() && !isMobile() ? 'ri-menu-fold-line' : 'ri-menu-unfold-line'"></i>
+      </button>
+
+      <div class="topbar-right">
+        <span class="topbar-greeting">Bonjour, <strong>{{ auth.user()?.name }}</strong></span>
+        <div class="topbar-badge">
+          <i class="ri-shield-check-line"></i>
+          {{ auth.user()?.role }}
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>

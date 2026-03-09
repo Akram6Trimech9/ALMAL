@@ -1,0 +1,171 @@
+<div class="adm-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-eyebrow">Gestion</div>
+      <h1 class="page-title">Collections</h1>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">
+      <i class="ri-add-line"></i>
+      Nouvelle collection
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  @if (success()) {
+    <div class="alert alert-success">
+      <i class="ri-check-circle-line"></i> {{ success() }}
+    </div>
+  }
+  @if (error()) {
+    <div class="alert alert-error">
+      <i class="ri-error-warning-line"></i> {{ error() }}
+    </div>
+  }
+
+  <!-- Grid -->
+  @if (loading()) {
+    <div class="table-loading">
+      <i class="ri-loader-4-line spin"></i> Chargement…
+    </div>
+  } @else if (collections().length === 0) {
+    <div class="table-loading">
+      <i class="ri-inbox-line"></i> Aucune collection.
+    </div>
+  } @else {
+    <div class="col-grid">
+      @for (c of collections(); track c.id) {
+        <div class="col-card">
+
+          <!-- bg image -->
+          <div class="col-thumb">
+            @if (c.bgImage?.url) {
+              <img [src]="c.bgImage!.url" [alt]="c.name" />
+            } @else {
+              <i class="ri-layout-grid-line"></i>
+            }
+          </div>
+
+          <div class="col-body">
+            <div class="col-name">{{ c.name }}</div>
+            <span class="badge-tag">{{ c.tag }}</span>
+            <div class="col-meta">
+              <span>{{ c.bgClass }}</span>
+              <span>{{ c.delayClass }}</span>
+            </div>
+          </div>
+
+          <button class="btn-icon btn-del col-del" title="Supprimer" (click)="confirmDelete(c)">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+
+        </div>
+      }
+    </div>
+  }
+
+</div>
+
+<!-- ── CREATE MODAL ── -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2 class="modal-title">Nouvelle collection</h2>
+        <button class="modal-close" (click)="showModal.set(false)">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if (error()) {
+          <div class="alert alert-error" style="margin-bottom:16px">
+            <i class="ri-error-warning-line"></i> {{ error() }}
+          </div>
+        }
+
+        <div class="form-grid">
+
+          <div class="form-group span-2">
+            <label class="form-label">Nom *</label>
+            <input class="form-input" type="text" [(ngModel)]="form.name"
+                   placeholder="Ex : Collection Femme" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tag *</label>
+            <input class="form-input" type="text" [(ngModel)]="form.tag"
+                   placeholder="femme" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">BgClass *</label>
+            <input class="form-input" type="text" [(ngModel)]="form.bgClass"
+                   placeholder="col-bg-1" />
+          </div>
+
+          <div class="form-group span-2">
+            <label class="form-label">DelayClass *</label>
+            <input class="form-input" type="text" [(ngModel)]="form.delayClass"
+                   placeholder="reveal-delay-1" />
+          </div>
+
+          <div class="form-group span-2">
+            <label class="form-label">Image de fond</label>
+            <div class="file-drop">
+              <i class="ri-image-add-line"></i>
+              <span>{{ bgImageFile ? bgImageFile.name : 'Glisser ou cliquer' }}</span>
+              <input type="file" accept="image/*" (change)="onFileChange($event)" />
+            </div>
+            @if (bgPreview) {
+              <img [src]="bgPreview" alt="preview"
+                   style="margin-top:10px;max-height:120px;object-fit:cover;width:100%;border:1px solid rgba(255,255,255,.06)" />
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="showModal.set(false)">Annuler</button>
+        <button class="btn-primary" [class.loading]="saving()" (click)="save()">
+          @if (saving()) { <i class="ri-loader-4-line spin"></i> }
+          Créer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ── DELETE CONFIRM ── -->
+@if (deleteTarget()) {
+  <div class="modal-backdrop" (click)="deleteTarget.set(null)">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2 class="modal-title">Confirmer la suppression</h2>
+        <button class="modal-close" (click)="deleteTarget.set(null)">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="confirm-text">
+          Supprimer <strong>{{ deleteTarget()!.name }}</strong> ?
+          Tous les produits associés seront également supprimés. Cette action est irréversible.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="deleteTarget.set(null)">Annuler</button>
+        <button class="btn-danger" (click)="doDelete()">
+          <i class="ri-delete-bin-line"></i> Supprimer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

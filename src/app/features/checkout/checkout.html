@@ -1,0 +1,173 @@
+<section class="checkout-page">
+
+  <!-- ── Success screen ── -->
+  @if (success()) {
+    <div class="checkout-success">
+      <div class="success-icon"><i class="ri-checkbox-circle-line"></i></div>
+      <h2 class="success-title">Commande confirmée !</h2>
+      <p class="success-sub">
+        Merci pour votre commande. Nous vous contacterons sous 24h pour confirmer la livraison.
+      </p>
+      <a routerLink="/" class="btn-back-home">
+        <i class="ri-home-line"></i> Retour à l'accueil
+      </a>
+    </div>
+  }
+
+  @if (!success()) {
+    <div class="checkout-inner">
+
+      <!-- ── Left: Form ── -->
+      <div class="checkout-form-side">
+
+        <div class="checkout-eyebrow">Finaliser</div>
+        <h1 class="checkout-title">Votre Commande</h1>
+
+        @if (error()) {
+          <div class="checkout-alert">
+            <i class="ri-error-warning-line"></i> {{ error() }}
+          </div>
+        }
+
+        <!-- Contact -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="ri-user-line"></i> Informations de contact
+          </div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Nom complet *</label>
+              <input class="form-input" type="text" [(ngModel)]="form.customerName"
+                     placeholder="Votre nom" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" type="email" [(ngModel)]="form.customerEmail"
+                     placeholder="email@exemple.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone *</label>
+              <input class="form-input" type="tel" [(ngModel)]="form.phone"
+                     placeholder="+216 XX XXX XXX" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="ri-map-pin-line"></i> Adresse de livraison
+          </div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Adresse</label>
+              <input class="form-input" type="text" [(ngModel)]="form.street"
+                     placeholder="Rue, numéro, immeuble..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ville *</label>
+              <input class="form-input" type="text" [(ngModel)]="form.city"
+                     placeholder="Tunis" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Code postal</label>
+              <input class="form-input" type="text" [(ngModel)]="form.zip"
+                     placeholder="1000" />
+            </div>
+            <div class="form-group span-2">
+              <label class="form-label">Pays</label>
+              <select class="form-input" [(ngModel)]="form.country">
+                <option>Tunisie</option>
+                <option>France</option>
+                <option>Algérie</option>
+                <option>Maroc</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="ri-sticky-note-line"></i> Notes (optionnel)
+          </div>
+          <textarea class="form-input form-textarea"
+                    [(ngModel)]="form.notes"
+                    placeholder="Instructions spéciales, précisions sur la livraison...">
+          </textarea>
+        </div>
+
+        <button
+          class="btn-submit"
+          [class.loading]="submitting()"
+          [disabled]="submitting()"
+          (click)="submit()">
+          @if (submitting()) {
+            <i class="ri-loader-4-line spin"></i> Traitement...
+          } @else {
+            <i class="ri-secure-payment-line"></i> Confirmer la commande
+          }
+        </button>
+
+        <p class="checkout-note">
+          <i class="ri-shield-check-line"></i>
+          Paiement à la livraison · Livraison 2–5 jours ouvrables
+        </p>
+
+      </div>
+
+      <!-- ── Right: Order summary ── -->
+      <div class="checkout-summary-side">
+
+        <div class="summary-title">Récapitulatif</div>
+
+        <div class="summary-items">
+          @for (item of cart.items(); track item.id + item.size + item.color) {
+            <div class="summary-item">
+              <div class="summary-item-img">
+                @if (item.image) {
+                  <img [src]="item.image" [alt]="item.name" />
+                } @else {
+                  <i [class]="item.icon"></i>
+                }
+                <span class="summary-qty">{{ item.quantity }}</span>
+              </div>
+              <div class="summary-item-info">
+                <div class="summary-item-name">{{ item.name }}</div>
+                <div class="summary-item-detail">{{ item.size }} · {{ item.color }}</div>
+              </div>
+              <div class="summary-item-price">
+                {{ item.price * item.quantity }} TND
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="summary-totals">
+          <div class="summary-row">
+            <span>Sous-total</span>
+            <span>{{ cart.subtotal() }} TND</span>
+          </div>
+          <div class="summary-row">
+            <span>Livraison</span>
+            <span>{{ cart.shipping() }} TND</span>
+          </div>
+          <div class="summary-row summary-grand">
+            <span>Total</span>
+            <span>{{ cart.total() }} TND</span>
+          </div>
+        </div>
+
+        <div class="summary-badges">
+          <span><i class="ri-truck-line"></i> Livraison rapide</span>
+          <span><i class="ri-exchange-line"></i> Retour 14 jours</span>
+          <span><i class="ri-hand-coin-line"></i> Paiement livraison</span>
+        </div>
+
+      </div>
+
+    </div>
+  }
+
+</section>

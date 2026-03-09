@@ -1,0 +1,132 @@
+<nav class="navbar" [class.scrolled]="navScrolled">
+  <a routerLink="/" class="nav-brand">
+    <img width="150" src="assets/img/logon.png" alt="Almalika Logo" />
+  </a>
+
+  <ul class="nav-links" [class.mobile-open]="menuOpen">
+    <li><a routerLink="/"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeMenu()">Accueil</a></li>
+    <li><a routerLink="/boutique" routerLinkActive="active" (click)="closeMenu()">Boutique</a></li>
+    <li><a routerLink="/aboutus"  routerLinkActive="active" (click)="closeMenu()">À Propos</a></li>
+    <li><a routerLink="/contact"  routerLinkActive="active" (click)="closeMenu()">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+     <div class="nav-divider"></div>
+    <button class="nav-icon-btn" (click)="cart.open()">
+      <i class="ri-shopping-bag-line"></i>
+      @if (cart.count() > 0) {
+        <span class="cart-badge">{{ cart.count() }}</span>
+      }
+    </button>
+    <div class="nav-divider"></div>
+    <button class="hamburger" [class.open]="menuOpen" (click)="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-backdrop" [class.show]="menuOpen" (click)="closeMenu()"></div>
+
+<!-- ── SEARCH MODAL ── -->
+<div class="search-modal-overlay" [class.open]="searchOpen" (click)="closeSearch()">
+  <div class="search-modal-inner" (click)="$event.stopPropagation()">
+    <button class="search-modal-close" (click)="closeSearch()"><i class="ri-close-line"></i></button>
+    <div class="search-modal-label">Rechercher</div>
+    <div class="search-input-wrap">
+      <input type="text" class="search-input" placeholder="Que recherchez-vous ?" #searchInput />
+      <i class="ri-search-line"></i>
+    </div>
+    <div class="search-modal-label" style="margin-top:0">Tendances</div>
+    <div class="search-tags">
+      <a href="#" class="search-tag" (click)="closeSearch()">Robes</a>
+      <a href="#" class="search-tag" (click)="closeSearch()">Blazer</a>
+      <a href="#" class="search-tag" (click)="closeSearch()">Manteau</a>
+      <a href="#" class="search-tag" (click)="closeSearch()">Soirée</a>
+      <a href="#" class="search-tag" (click)="closeSearch()">Cachemire</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── CART SIDEBAR ── -->
+<div class="cart-sidebar-backdrop" [class.open]="cart.isOpen()" (click)="cart.close()"></div>
+
+<div class="cart-sidebar" [class.open]="cart.isOpen()">
+
+  <div class="cart-sidebar-header">
+    <div class="cart-sidebar-title">
+      Panier <span class="cart-count-label">({{ cart.count() }})</span>
+    </div>
+    <button class="nav-icon-btn" (click)="cart.close()"><i class="ri-close-line"></i></button>
+  </div>
+
+  <div class="cart-items">
+
+    @if (cart.items().length === 0) {
+      <div class="cart-empty">
+        <i class="ri-shopping-bag-line"></i>
+        <p>Votre panier est vide</p>
+        <a routerLink="/boutique" class="btn-empty-shop" (click)="cart.close()">
+          Découvrir la boutique <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+    }
+
+    @for (item of cart.items(); track item.id + item.size + item.color) {
+      <div class="cart-item">
+        <div class="cart-item-img">
+          @if (item.image) {
+            <img [src]="item.image" [alt]="item.name" />
+          } @else {
+            <i [class]="item.icon"></i>
+          }
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">{{ item.name }}</div>
+          <div class="cart-item-detail">{{ item.size }} · {{ item.color }}</div>
+          <div class="cart-item-price">{{ item.price }} TND</div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" (click)="cart.updateQuantity(item.id, item.size, item.color, -1)">
+              <i class="ri-subtract-line"></i>
+            </button>
+            <span class="qty-value">{{ item.quantity }}</span>
+            <button class="qty-btn" (click)="cart.updateQuantity(item.id, item.size, item.color, +1)">
+              <i class="ri-add-line"></i>
+            </button>
+          </div>
+        </div>
+        <button class="cart-item-remove" (click)="cart.removeItem(item.id, item.size, item.color)">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+    }
+
+  </div>
+
+  <!-- ── Cart footer with totals ── -->
+  @if (cart.items().length > 0) {
+    <div class="cart-footer">
+      <div class="cart-totals">
+        <div class="cart-total-row">
+          <span>Sous-total</span>
+          <span>{{ cart.subtotal() }} TND</span>
+        </div>
+        <div class="cart-total-row">
+          <span>Livraison</span>
+          <span>{{ cart.shipping() }} TND</span>
+        </div>
+        <div class="cart-total-row cart-grand-total">
+          <span>Total</span>
+          <span>{{ cart.total() }} TND</span>
+        </div>
+      </div>
+      <button class="btn-checkout" (click)="goToCheckout()">
+        <i class="ri-secure-payment-line"></i>
+        Commander maintenant
+      </button>
+      <button class="btn-continue" (click)="cart.close()">
+        Continuer mes achats
+      </button>
+    </div>
+  }
+
+</div>
