@@ -81,7 +81,7 @@
               <!-- Colors -->
               <td>
                 <div class="colors-list">
-                  @for (c of (p.colors ?? []); track c) {
+                  @for (c of p.colors; track c) {
                     <span class="color-dot"
                           [style.background]="getColorHex(c)"
                           [title]="c"></span>

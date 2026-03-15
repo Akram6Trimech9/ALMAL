@@ -62,7 +62,7 @@
     <!-- Row 3: colors + price -->
     <div class="product-footer">
 
-      @if (product.colors?.length > 0) {
+      @if (product && product.colors && product.colors.length > 0) {
         <div class="product-colors">
           @for (color of product.colors; track color) {
             <div
