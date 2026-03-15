@@ -1,77 +1,136 @@
 <section class="section products-section">
 
+  <!-- ── Header ── -->
   <div class="section-header reveal">
-    <div class="section-eyebrow">Arrivages</div>
-    <h2 class="section-title">Dernières <em>Pièces</em></h2>
+    <div class="header-left">
+      <div class="section-eyebrow">Arrivages</div>
+      <h2 class="section-title">Dernières <em>Pièces</em></h2>
+    </div>
+
+    @if (pages.length > 1) {
+      <div class="carousel-nav">
+        <button
+          class="carousel-nav-btn"
+          [disabled]="currentPage === 0"
+          (click)="prev()"
+          aria-label="Précédent">
+          <i class="ri-arrow-left-line"></i>
+        </button>
+        <span class="carousel-counter">{{ currentPage + 1 }} / {{ pages.length }}</span>
+        <button
+          class="carousel-nav-btn"
+          [disabled]="currentPage >= pages.length - 1"
+          (click)="next()"
+          aria-label="Suivant">
+          <i class="ri-arrow-right-line"></i>
+        </button>
+      </div>
+    }
   </div>
 
+  <!-- ── Products ── -->
   @if (displayProducts.length === 0) {
     <div class="products-error">
       <i class="ri-inbox-line"></i>
       <span>Aucun produit disponible</span>
     </div>
   } @else {
-    <div class="products-grid">
-      @for (product of displayProducts; track trackById($index, product)) {
-        <app-single-product
-          [product]="product"
-          (quickView)="onQuickView($event)">
-        </app-single-product>
-      }
+    <!-- Clipping wrapper -->
+    <div class="products-grid-wrapper">
+      <!-- Sliding stage — moves by 100% per page -->
+      <div
+        class="products-stage"
+        [style.transform]="'translateX(-' + (currentPage * 100) + '%)'">
+
+        @for (page of pages; track $index) {
+          <div class="products-page">
+            @for (product of page; track trackById($index, product)) {
+              <app-single-product
+                [product]="product"
+                (quickView)="onQuickView($event)">
+              </app-single-product>
+            }
+          </div>
+        }
+
+      </div>
     </div>
+
+    <!-- Dot indicators -->
+    @if (pages.length > 1) {
+      <div class="carousel-dots">
+        @for (p of pages; track $index) {
+          <button
+            class="carousel-dot"
+            [class.active]="currentPage === $index"
+            (click)="goTo($index)"
+            [attr.aria-label]="'Page ' + ($index + 1)">
+          </button>
+        }
+      </div>
+    }
   }
 
 </section>
 
+<!-- ── Quick View Modal ── -->
 @if (quickViewOpen && quickViewProduct) {
   <div class="modal-overlay open" (click)="closeQuickView()">
     <div class="modal-box" (click)="$event.stopPropagation()">
+
       <button class="modal-close" (click)="closeQuickView()">
         <i class="ri-close-line"></i>
       </button>
-      <div class="modal-body-inner">
 
+      <div class="modal-body-inner">
         <div class="modal-img-side">
           @if (quickViewProduct.image) {
             <img [src]="quickViewProduct.image" [alt]="quickViewProduct.name" />
           } @else {
-            <i [class]="quickViewProduct.icon" style="font-size:7rem;color:var(--grey-mid)"></i>
+            <i [class]="quickViewProduct.icon" style="font-size:6rem;color:#c8c2ba"></i>
           }
         </div>
 
         <div class="modal-info-side">
           <div class="modal-eyebrow">Aperçu Rapide</div>
           <h2 class="modal-product-name">{{ quickViewProduct.name }}</h2>
-          <div class="modal-product-meta">
-            {{ getCategoryName(quickViewProduct.category) }}
-          </div>
+          <div class="modal-product-meta">{{ getCategoryName(quickViewProduct.category) }}</div>
+
+          <div class="modal-divider"></div>
+
           <div class="modal-product-pricing">
             <span class="modal-price-main">{{ quickViewProduct.price }} TND</span>
             @if (quickViewProduct.oldPrice) {
               <span class="modal-price-old">{{ quickViewProduct.oldPrice }} TND</span>
             }
           </div>
+
           @if (quickViewProduct.colors.length > 0) {
+            <div class="modal-label">Couleur</div>
             <div class="modal-colors">
               @for (c of quickViewProduct.colors; track c) {
-                <span class="modal-color-dot" [title]="c"
+                <span
+                  class="modal-color-dot"
+                  [title]="c"
                   [style.background]="
                     c === 'black'    ? '#0a0a0a' :
                     c === 'ivory'    ? '#f8f6f2' :
                     c === 'taupe'    ? '#b5a99a' :
                     c === 'white'    ? '#ffffff' :
-                    c === 'charcoal' ? '#3a3530' : c">
+                    c === 'charcoal' ? '#3a3530' :
+                    c === 'beige'    ? '#d4c5a9' : c">
                 </span>
               }
             </div>
           }
-          <button class="btn-add-cart">
+
+          <button class="btn-add-cart" (click)="addQuickViewToCart()">
             <i class="ri-shopping-bag-line"></i>
             Ajouter au Panier
           </button>
         </div>
-
       </div>
+
     </div>
   </div>
 }

@@ -25,6 +25,8 @@ export class SingleProduct implements AfterViewInit {
 
   selectedSize  = '36';
   selectedColor = '';
+  wishlisted    = false;
+  justAdded     = false;
 
   get categoryName(): string {
     if (!this.product?.category) return '';
@@ -66,7 +68,13 @@ export class SingleProduct implements AfterViewInit {
     this.quickView.emit(this.product);
   }
 
+  toggleWishlist(): void {
+    this.wishlisted = !this.wishlisted;
+  }
+
   addToCart(): void {
+    if (this.justAdded) return;
+
     this.cart.addItem({
       id:       this.product.id,
       name:     this.product.name,
@@ -77,5 +85,9 @@ export class SingleProduct implements AfterViewInit {
       icon:     this.product.icon,
       image:    this.displayImage,
     });
+
+    // Brief "Added" feedback, then reset
+    this.justAdded = true;
+    setTimeout(() => this.justAdded = false, 1400);
   }
 }

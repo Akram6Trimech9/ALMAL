@@ -1,47 +1,59 @@
 <div class="adm-page">
 
-  <!-- Header -->
+  <!-- ── Page header ── -->
   <div class="page-header">
     <div>
-      <div class="page-eyebrow">Gestion</div>
+      <div class="page-eyebrow">Administration</div>
       <h1 class="page-title">Produits</h1>
     </div>
     <button class="btn-primary" (click)="openCreate()">
-      <i class="ri-add-line"></i> Ajouter un produit
+      <i class="ri-add-line"></i> Nouveau produit
     </button>
   </div>
 
-  <!-- Alerts -->
+  <!-- ── Success alert ── -->
   @if (success()) {
-    <div class="alert alert-success"><i class="ri-check-circle-line"></i> {{ success() }}</div>
-  }
-  @if (error() && !showModal()) {
-    <div class="alert alert-error"><i class="ri-error-warning-line"></i> {{ error() }}</div>
+    <div class="alert alert-success" style="margin-bottom:20px">
+      <i class="ri-checkbox-circle-line"></i> {{ success() }}
+    </div>
   }
 
-  <!-- Table -->
+  <!-- ── Products table ── -->
   <div class="table-wrap">
+
     @if (loading()) {
-      <div class="table-loading"><i class="ri-loader-4-line spin"></i> Chargement…</div>
-    } @else if (products().length === 0) {
+      <div class="table-loading">
+        <i class="ri-loader-4-line spin"></i> Chargement…
+      </div>
+    }
+
+    @if (!loading() && products().length === 0) {
       <div class="empty-state">
-        <i class="ri-inbox-line"></i>
-        <p>Aucun produit trouvé</p>
+        <i class="ri-shirt-line"></i>
+        <p>Aucun produit pour le moment.</p>
         <button class="btn-primary" (click)="openCreate()">
-          <i class="ri-add-line"></i> Ajouter le premier produit
+          <i class="ri-add-line"></i> Créer le premier produit
         </button>
       </div>
-    } @else {
+    }
+
+    @if (!loading() && products().length > 0) {
       <table class="adm-table">
         <thead>
           <tr>
-            <th>Image</th><th>Nom</th><th>Collection</th>
-            <th>Prix</th><th>Badge</th><th>Couleurs</th><th>Actions</th>
+            <th></th>
+            <th>Nom</th>
+            <th>Collection</th>
+            <th>Prix</th>
+            <th>Couleurs</th>
+            <th>Badge</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           @for (p of products(); track p.id) {
             <tr>
+              <!-- Thumbnail -->
               <td>
                 <div class="prod-thumb">
                   @if (getCoverImage(p)) {
@@ -51,34 +63,52 @@
                   }
                 </div>
               </td>
-              <td><span class="col-name">{{ p.name }}</span></td>
-              <td><span class="badge-tag">{{ getCategoryName(p) || '—' }}</span></td>
+
+              <!-- Name -->
+              <td class="col-name">{{ p.name }}</td>
+
+              <!-- Collection -->
+              <td class="col-muted">{{ getCategoryName(p) }}</td>
+
+              <!-- Price -->
               <td>
-                <div class="price-wrap">
-                  <span class="price-main">{{ p.price }} TND</span>
-                  @if (p.oldPrice) { <span class="price-old">{{ p.oldPrice }} TND</span> }
-                </div>
+                <span class="price-main">{{ p.price }} TND</span>
+                @if (p.oldPrice) {
+                  <span class="price-old">{{ p.oldPrice }} TND</span>
+                }
               </td>
-              <td>
-                @if (p.badge) {
-                  <span class="badge-status" [ngClass]="'badge-' + p.badge">{{ p.badge }}</span>
-                } @else { <span class="col-muted">—</span> }
-              </td>
+
+              <!-- Colors -->
               <td>
                 <div class="colors-list">
-                  @for (c of p.colors; track c) {
-                    <span class="color-dot" [title]="c"
-                      [style.background]="presetColors.find(pc => pc.name === c)?.hex ?? c">
-                    </span>
+                  @for (c of (p.colors ?? []); track c) {
+                    <span class="color-dot"
+                          [style.background]="getColorHex(c)"
+                          [title]="c"></span>
                   }
                 </div>
               </td>
+
+              <!-- Badge -->
+              <td>
+                @if (p.badge) {
+                  <span class="badge-status" [ngClass]="'badge-' + p.badge">
+                    {{ p.badgeText || p.badge }}
+                  </span>
+                } @else {
+                  <span class="col-muted">—</span>
+                }
+              </td>
+
+              <!-- Actions -->
               <td>
                 <div class="row-actions">
-                  <button class="btn-icon btn-edit" title="Modifier" (click)="openEdit(p)">
+                  <button class="btn-icon btn-edit" title="Modifier"
+                          (click)="openEdit(p)">
                     <i class="ri-edit-line"></i>
                   </button>
-                  <button class="btn-icon btn-del" title="Supprimer" (click)="confirmDelete(p)">
+                  <button class="btn-icon btn-del" title="Supprimer"
+                          (click)="confirmDelete(p)">
                     <i class="ri-delete-bin-line"></i>
                   </button>
                 </div>
@@ -88,14 +118,51 @@
         </tbody>
       </table>
     }
-  </div>
 
+  </div>
 </div>
 
 
-<!-- ══════════════════════════════════════
+<!-- ══════════════════════════════════════════
+     DELETE CONFIRM MODAL
+══════════════════════════════════════════ -->
+@if (deleteTarget()) {
+  <div class="modal-backdrop" (click)="deleteTarget.set(null)">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Confirmation</div>
+          <h2 class="modal-title">Supprimer le produit</h2>
+        </div>
+        <button class="modal-close" (click)="deleteTarget.set(null)">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="confirm-text">
+          Êtes-vous sûr de vouloir supprimer
+          <strong>{{ deleteTarget()!.name }}</strong> ?
+          Cette action est irréversible.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="deleteTarget.set(null)">Annuler</button>
+        <button class="btn-danger" (click)="doDelete()">
+          <i class="ri-delete-bin-line"></i> Supprimer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+
+<!-- ══════════════════════════════════════════
      CREATE / EDIT MODAL
-══════════════════════════════════════ -->
+══════════════════════════════════════════ -->
 @if (showModal()) {
   <div class="modal-backdrop" (click)="closeModal()">
     <div class="modal modal-wide" (click)="$event.stopPropagation()">
@@ -148,19 +215,14 @@
                 <button type="button" class="badge-pick-btn"
                         [class.active]="form.badge === b.v"
                         [ngClass]="b.v ? 'bpick-' + b.v : 'bpick-none'"
-                        (click)="form.badge = b.v">
-                  {{ b.l }}
-                </button>
+                        (click)="form.badge = b.v">{{ b.l }}</button>
               }
             </div>
           </div>
 
           <!-- ── Badge text ── -->
           <div class="form-group span-2">
-            <label class="form-label">
-              Texte badge
-              <span class="form-hint">(affiché sur la carte)</span>
-            </label>
+            <label class="form-label">Texte badge <span class="form-hint">(affiché sur la carte)</span></label>
             <input class="form-input" type="text" [(ngModel)]="form.badgeText"
                    placeholder="Ex : Nouveau, -30%, Exclusif" />
           </div>
@@ -168,26 +230,21 @@
           <!-- ── Prix ── -->
           <div class="form-group">
             <label class="form-label">Prix (TND) *</label>
-            <input class="form-input" type="number" [(ngModel)]="form.price"
-                   placeholder="285" min="0" />
+            <input class="form-input" type="number" [(ngModel)]="form.price" placeholder="285" min="0" />
           </div>
 
           <!-- ── Ancien prix ── -->
           <div class="form-group">
-            <label class="form-label">
-              Ancien prix (TND)
-              <span class="form-hint">optionnel</span>
-            </label>
-            <input class="form-input" type="number" [(ngModel)]="form.oldPrice"
-                   placeholder="350" min="0" />
+            <label class="form-label">Ancien prix <span class="form-hint">optionnel</span></label>
+            <input class="form-input" type="number" [(ngModel)]="form.oldPrice" placeholder="350" min="0" />
           </div>
 
-          <!-- ── Couleurs ── -->
+          <!-- ── Couleurs + color→image ── -->
           <div class="form-group span-2">
             <label class="form-label">
-              Couleurs *
-              <span class="form-hint">cliquez pour sélectionner</span>
+              Couleurs * <span class="form-hint">cliquez pour sélectionner</span>
             </label>
+
             <div class="color-picker-grid">
               @for (pc of presetColors; track pc.name) {
                 <button type="button" class="cp-swatch-btn"
@@ -202,24 +259,51 @@
                 </button>
               }
             </div>
-            @if (selectedColors.length > 0) {
-              <div class="selected-colors-preview">
-                @for (c of selectedColors; track c) {
-                  <span class="sc-chip">
-                    <span class="sc-dot" [style.background]="presetColors.find(p => p.name === c)?.hex ?? c"></span>
-                    {{ c }}
-                    <button type="button" class="sc-remove" (click)="toggleColor(c)">×</button>
-                  </span>
+
+            @if (selectedColors.length > 0 && allImageOptions.length > 0) {
+              <div class="color-image-map">
+                <div class="cim-label">
+                  <i class="ri-links-line"></i>
+                  Associer une image à chaque couleur
+                  <span class="form-hint">— l'image s'affiche quand le client clique sur la couleur</span>
+                </div>
+                @for (color of selectedColors; track color) {
+                  <div class="cim-row">
+                    <div class="cim-color">
+                      <span class="cim-dot" [style.background]="getColorHex(color)"></span>
+                      <span class="cim-name">{{ color }}</span>
+                    </div>
+                    <div class="cim-preview">
+                      @if (colorImages[color]) {
+                        <img [src]="colorImages[color]" alt="preview" />
+                      } @else {
+                        <span class="cim-empty"><i class="ri-image-line"></i></span>
+                      }
+                    </div>
+                    <select class="form-input cim-select"
+                            [ngModel]="colorImages[color] || ''"
+                            (ngModelChange)="linkColorToImage(color, $event)">
+                      <option value="">— Aucune image —</option>
+                      @for (opt of allImageOptions; track opt.url) {
+                        <option [value]="opt.url">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
                 }
+              </div>
+            }
+
+            @if (selectedColors.length > 0 && allImageOptions.length === 0) {
+              <div class="cim-hint-empty">
+                <i class="ri-information-line"></i>
+                Ajoutez des images ci-dessous pour les associer aux couleurs
               </div>
             }
           </div>
 
           <!-- ── Icône ── -->
           <div class="form-group">
-            <label class="form-label">
-              Icône <span class="form-hint">fallback si pas d'image</span>
-            </label>
+            <label class="form-label">Icône <span class="form-hint">fallback</span></label>
             <div class="icon-picker-grid">
               @for (ic of iconPresets; track ic.value) {
                 <button type="button" class="icon-pick-btn"
@@ -232,14 +316,12 @@
               }
             </div>
             <input class="form-input" style="margin-top:8px" type="text"
-                   [(ngModel)]="form.icon" placeholder="ri-shirt-line (ou saisir manuellement)" />
+                   [(ngModel)]="form.icon" placeholder="ri-shirt-line" />
           </div>
 
           <!-- ── BgClass ── -->
           <div class="form-group">
-            <label class="form-label">
-              Fond de carte <span class="form-hint">couleur de la vignette</span>
-            </label>
+            <label class="form-label">Fond de carte</label>
             <div class="bg-picker-grid">
               @for (bg of bgClasses; track bg.value) {
                 <button type="button" class="bg-pick-btn"
@@ -256,29 +338,55 @@
             </div>
           </div>
 
-          <!-- ── DelayClass ── -->
+          <!-- ── Delay ── -->
           <div class="form-group span-2">
-            <label class="form-label">
-              Animation <span class="form-hint">délai d'apparition</span>
-            </label>
+            <label class="form-label">Animation</label>
             <div class="delay-picker">
               @for (d of delayClasses; track d.value) {
                 <button type="button" class="delay-btn"
                         [class.active]="form.delayClass === d.value"
                         (click)="form.delayClass = d.value">
-                  <i class="ri-time-line"></i>
-                  {{ d.label }}
+                  <i class="ri-time-line"></i> {{ d.label }}
                 </button>
               }
             </div>
           </div>
 
-          <!-- ── Images ── -->
+          <!-- ── Existing images (edit) ── -->
+          @if (isEdit() && existingImages.length > 0) {
+            <div class="form-group span-2">
+              <label class="form-label">
+                Images existantes
+                <span class="form-hint">glisser pour réorganiser · ✕ pour supprimer</span>
+              </label>
+              <div class="img-manager">
+                @for (img of existingImages; track img._id; let i = $index) {
+                  <div class="img-manager-item"
+                       [class.dragging]="dragIndex === i"
+                       draggable="true"
+                       (dragstart)="onDragStart(i)"
+                       (dragover)="onDragOver($event, i)"
+                       (dragend)="onDragEnd()">
+                    <img [src]="productSvc.resolveImageUrl(img.url)" [alt]="img.alt || 'image'" />
+                    <span class="img-order-badge">{{ i + 1 }}</span>
+                    <span class="img-drag-handle"><i class="ri-drag-move-line"></i></span>
+                    <button type="button" class="img-del-btn"
+                            (click)="deleteExistingImage(img)"
+                            title="Supprimer">
+                      <i class="ri-close-line"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- ── Upload new images ── -->
           <div class="form-group span-2">
             <label class="form-label">
-              Images <span class="form-hint">JPEG · PNG · WebP</span>
+              {{ isEdit() ? 'Ajouter de nouvelles images' : 'Images' }}
+              <span class="form-hint">JPEG · PNG · WebP</span>
             </label>
-
             <div class="file-drop">
               <i class="ri-image-add-line"></i>
               <span>Glisser ou cliquer pour sélectionner</span>
@@ -286,14 +394,13 @@
               <input type="file" multiple accept="image/jpeg,image/png,image/webp"
                      (change)="onFileChange($event)" />
             </div>
-
             @if (filePreviews.length > 0) {
               <div class="img-previews">
-                @for (src of filePreviews; track $index) {
+                @for (src of filePreviews; track $index; let i = $index) {
                   <div class="img-preview-item">
                     <img [src]="src" alt="preview" />
-                    <button type="button" class="img-remove-btn"
-                            (click)="removeFile($index)">
+                    <span class="img-order-badge">{{ existingImages.length + i + 1 }}</span>
+                    <button type="button" class="img-remove-btn" (click)="removeNewFile(i)">
                       <i class="ri-close-line"></i>
                     </button>
                   </div>
@@ -312,40 +419,6 @@
           @if (saving()) { <i class="ri-loader-4-line spin"></i> }
           @else { <i class="ri-save-line"></i> }
           {{ isEdit() ? 'Mettre à jour' : 'Créer le produit' }}
-        </button>
-      </div>
-
-    </div>
-  </div>
-}
-
-
-<!-- ══════════════════════════════════════
-     DELETE CONFIRM
-══════════════════════════════════════ -->
-@if (deleteTarget()) {
-  <div class="modal-backdrop" (click)="deleteTarget.set(null)">
-    <div class="modal modal-sm" (click)="$event.stopPropagation()">
-
-      <div class="modal-header">
-        <h2 class="modal-title">Confirmer la suppression</h2>
-        <button class="modal-close" (click)="deleteTarget.set(null)">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="confirm-icon"><i class="ri-delete-bin-line"></i></div>
-        <p class="confirm-text">
-          Supprimer <strong>{{ deleteTarget()!.name }}</strong> ?
-          Toutes les images seront également supprimées. Action <strong>irréversible</strong>.
-        </p>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn-secondary" (click)="deleteTarget.set(null)">Annuler</button>
-        <button class="btn-danger" (click)="doDelete()">
-          <i class="ri-delete-bin-line"></i> Supprimer définitivement
         </button>
       </div>
 

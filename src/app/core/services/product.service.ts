@@ -5,16 +5,16 @@ import { map } from 'rxjs/operators';
 import { Product } from '../interfaces/Product';
 
 export interface ProductForm {
-  id?:         string;
-  name:        string;
-  category:    string;           // ObjectId string
-  price:       number | string;
-  oldPrice?:   number | string;
-  badge?:      string;
-  badgeText?:  string;
-  bgClass:     string;
-  icon:        string;
-  delayClass?: string;
+  id?:          string;
+  name:         string;
+  category:     string;
+  price:        number | string;
+  oldPrice?:    number | string;
+  badge?:       string;
+  badgeText?:   string;
+  bgClass:      string;
+  icon:         string;
+  delayClass?:  string;
 }
 
 export interface ProductFilters {
@@ -31,17 +31,17 @@ export interface ProductFilters {
 
 export interface ProductListResponse {
   data: Product[];
-  meta: { total: number; page: number; limit: number; pages: number; };
+  meta: { total: number; page: number; limit: number; pages: number };
 }
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
 
-  private base = '/api/products';
+  private base    = '/api/products';
+  private apiBase = '';
 
   constructor(private http: HttpClient) {}
 
-  // ── Get all (with optional filters) ───────────────────────────────────────
   getAll(filters?: ProductFilters): Observable<Product[]> {
     let params = new HttpParams();
     if (filters?.category) params = params.set('category', filters.category);
@@ -53,13 +53,10 @@ export class ProductService {
     if (filters?.limit)    params = params.set('limit',    String(filters.limit));
     if (filters?.minPrice) params = params.set('minPrice', String(filters.minPrice));
     if (filters?.maxPrice) params = params.set('maxPrice', String(filters.maxPrice));
-
-    return this.http
-      .get<{ data: Product[] }>(this.base, { params })
+    return this.http.get<{ data: Product[] }>(this.base, { params })
       .pipe(map(res => res.data ?? []));
   }
 
-  // ── Get paginated (returns meta too) ──────────────────────────────────────
   getPaginated(filters?: ProductFilters): Observable<ProductListResponse> {
     let params = new HttpParams();
     if (filters?.category) params = params.set('category', filters.category);
@@ -69,123 +66,93 @@ export class ProductService {
     if (filters?.order)    params = params.set('order',    filters.order);
     if (filters?.page)     params = params.set('page',     String(filters.page));
     if (filters?.limit)    params = params.set('limit',    String(filters.limit));
-
     return this.http.get<ProductListResponse>(this.base, { params });
   }
 
-  // ── Get by ID ──────────────────────────────────────────────────────────────
   getById(id: string): Observable<Product> {
-    return this.http
-      .get<{ data: Product }>(`${this.base}/${id}`)
+    return this.http.get<{ data: Product }>(`${this.base}/${id}`)
       .pipe(map(res => res.data));
   }
 
-  // ── Featured ───────────────────────────────────────────────────────────────
   getFeatured(): Observable<Product[]> {
-    return this.http
-      .get<{ data: Product[] }>(`${this.base}/featured`)
+    return this.http.get<{ data: Product[] }>(`${this.base}/featured`)
       .pipe(map(res => res.data ?? []));
   }
 
-  // ── Search ─────────────────────────────────────────────────────────────────
   search(q: string): Observable<Product[]> {
-    return this.http
-      .get<{ data: Product[] }>(`${this.base}/search`, {
-        params: new HttpParams().set('q', q)
-      })
-      .pipe(map(res => res.data ?? []));
+    return this.http.get<{ data: Product[] }>(`${this.base}/search`, {
+      params: new HttpParams().set('q', q)
+    }).pipe(map(res => res.data ?? []));
   }
 
-  // ── By collection ──────────────────────────────────────────────────────────
   getByCollection(collectionId: string): Observable<Product[]> {
-    return this.http
-      .get<{ data: Product[] }>(`${this.base}/collection/${collectionId}`)
+    return this.http.get<{ data: Product[] }>(`${this.base}/collection/${collectionId}`)
       .pipe(map(res => res.data ?? []));
   }
 
-  // ── Create ─────────────────────────────────────────────────────────────────
-  create(form: ProductForm, colors: string[], files: File[]): Observable<{ data: Product }> {
-    return this.http.post<{ data: Product }>(
-      this.base,
-      this.buildFormData(form, colors, files)
-    );
+  create(form: ProductForm, colors: string[], files: File[], colorImages: Record<string, string> = {}): Observable<{ data: Product }> {
+    return this.http.post<{ data: Product }>(this.base, this.buildFormData(form, colors, files, colorImages));
   }
 
-  // ── Update ─────────────────────────────────────────────────────────────────
-  update(id: string, form: ProductForm, colors: string[], files: File[]): Observable<{ data: Product }> {
-    return this.http.put<{ data: Product }>(
-      `${this.base}/${id}`,
-      this.buildFormData(form, colors, files)
-    );
+  update(id: string, form: ProductForm, colors: string[], files: File[], colorImages: Record<string, string> = {}): Observable<{ data: Product }> {
+    return this.http.put<{ data: Product }>(`${this.base}/${id}`, this.buildFormData(form, colors, files, colorImages));
   }
 
-  // ── Delete ─────────────────────────────────────────────────────────────────
   remove(id: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.base}/${id}`);
   }
 
-  // ── Image operations ───────────────────────────────────────────────────────
-  uploadImages(productId: string, files: File[]): Observable<{ data: Product }> {
-    const fd = new FormData();
-    files.forEach(f => fd.append('images', f));
-    return this.http.post<{ data: Product }>(`${this.base}/${productId}/images`, fd);
-  }
-
+  /** Delete a single image from an existing product */
   deleteImage(productId: string, imageId: string): Observable<{ data: Product }> {
     return this.http.delete<{ data: Product }>(`${this.base}/${productId}/images/${imageId}`);
   }
 
-  setPrimaryImage(productId: string, imageId: string): Observable<{ data: Product }> {
-    return this.http.patch<{ data: Product }>(
-      `${this.base}/${productId}/images/${imageId}/primary`,
-      {}
-    );
+  /** Reorder images — send the new ordered array of image IDs */
+  reorderImages(productId: string, orderedIds: string[]): Observable<{ data: Product }> {
+    return this.http.patch<{ data: Product }>(`${this.base}/${productId}/images/reorder`, { orderedIds });
   }
 
-   getCoverImage(p: Product): string {
-    // coverImage is the virtual from the backend (primary image url)
+  /** Update colorImages mapping only */
+  updateColorImages(productId: string, colorImages: Record<string, string>): Observable<{ data: Product }> {
+    return this.http.patch<{ data: Product }>(`${this.base}/${productId}/color-images`, { colorImages });
+  }
+
+  getCoverImage(p: Product): string {
     const raw = p.coverImage
       || p.image
       || p.images?.find(i => i.isPrimary)?.url
       || p.images?.[0]?.url
       || '';
-
-    if (!raw) return '';                       // ← no image → show icon
-    return this.resolveImageUrl(raw);
+    return raw ? this.resolveImageUrl(raw) : '';
   }
 
   getCategoryName(product: Product): string {
     if (!product.category) return '';
-    if (typeof product.category === 'object') return product.category.name;
-    return product.category;
+    return typeof product.category === 'object' ? product.category.name : product.category;
   }
 
-  private buildFormData(form: ProductForm, colors: string[], files: File[]): FormData {
-    const fd = new FormData();
+  resolveImageUrl(url: string | undefined): string {
+    if (!url) return '';
+    if (url.startsWith('http')) return url;
+    return `${this.apiBase}${url}`;
+  }
 
+  private buildFormData(form: ProductForm, colors: string[], files: File[], colorImages: Record<string, string>): FormData {
+    const fd = new FormData();
     fd.append('name',     form.name);
     fd.append('category', form.category);
     fd.append('price',    String(form.price));
     fd.append('bgClass',  form.bgClass  || 'prod-bg-1');
     fd.append('icon',     form.icon     || 'ri-shirt-line');
-
     if (form.oldPrice)   fd.append('oldPrice',   String(form.oldPrice));
     if (form.badge)      fd.append('badge',      form.badge);
     if (form.badgeText)  fd.append('badgeText',  form.badgeText);
     if (form.delayClass) fd.append('delayClass', form.delayClass);
-
     colors.filter(Boolean).forEach(c => fd.append('colors', c));
     files.forEach(f => fd.append('images', f));
-
+    if (Object.keys(colorImages).length > 0) {
+      fd.append('colorImages', JSON.stringify(colorImages));
+    }
     return fd;
   }
-private apiBase = '';
-
-resolveImageUrl(url: string | undefined): string {
-  if (!url) return '';
-  // Already absolute — leave as is
-  if (url.startsWith('http')) return url;
-  // Relative path like /uploads/... — prefix with backend origin
-  return `${this.apiBase}${url}`;
-}
 }

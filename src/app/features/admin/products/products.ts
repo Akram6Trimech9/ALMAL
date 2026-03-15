@@ -4,9 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ProductService, ProductForm } from '../../../core/services/product.service';
 import { CollectionService, Collection } from '../../../core/services/collection.service';
-import { Product } from '../../../core/interfaces/Product';
-
-// ── Predefined helpers ────────────────────────────────────────────────────────
+import { Product, ProductImage } from '../../../core/interfaces/Product';
 
 export const BG_CLASSES = [
   { value: 'prod-bg-1', label: 'Sombre Charbon',   preview: 'linear-gradient(135deg,#1c1c1c,#2a2520)' },
@@ -31,21 +29,21 @@ export const PRESET_COLORS: { name: string; hex: string }[] = [
 ];
 
 export const DELAY_CLASSES = [
-  { value: '',               label: 'Aucun délai' },
-  { value: 'reveal-delay-1', label: 'Délai 1 — 100ms' },
-  { value: 'reveal-delay-2', label: 'Délai 2 — 200ms' },
-  { value: 'reveal-delay-3', label: 'Délai 3 — 300ms' },
+  { value: '',               label: 'Aucun' },
+  { value: 'reveal-delay-1', label: '100ms' },
+  { value: 'reveal-delay-2', label: '200ms' },
+  { value: 'reveal-delay-3', label: '300ms' },
 ];
 
 export const ICON_PRESETS = [
-  { value: 'ri-shirt-line',      label: 'Chemise' },
-  { value: 'ri-t-shirt-line',    label: 'T-shirt' },
-  { value: 'ri-women-line',      label: 'Robe femme' },
-  { value: 'ri-men-line',        label: 'Homme' },
-  { value: 'ri-handbag-line',    label: 'Sac à main' },
-  { value: 'ri-shoes-line',      label: 'Chaussures' },
-  { value: 'ri-sun-line',        label: 'Été' },
-  { value: 'ri-leaf-line',       label: 'Nature' },
+  { value: 'ri-shirt-line',   label: 'Chemise' },
+  { value: 'ri-t-shirt-line', label: 'T-shirt' },
+  { value: 'ri-women-line',   label: 'Robe' },
+  { value: 'ri-men-line',     label: 'Homme' },
+  { value: 'ri-handbag-line', label: 'Sac' },
+  { value: 'ri-shoes-line',   label: 'Chaussures' },
+  { value: 'ri-sun-line',     label: 'Été' },
+  { value: 'ri-leaf-line',    label: 'Nature' },
 ];
 
 @Component({
@@ -68,27 +66,32 @@ export class AdminProducts implements OnInit {
   isEdit       = signal(false);
   deleteTarget = signal<Product | null>(null);
 
-  selectedFiles: File[]  = [];
-  filePreviews:  string[] = [];
-  selectedColors: string[] = [];
+  selectedFiles:   File[]         = [];
+  filePreviews:    string[]       = [];
+  existingImages:  ProductImage[] = [];
+  deletedImageIds: string[]       = [];
+  selectedColors:  string[]       = [];
+  colorImages:     Record<string, string> = {};
+
+  // public — template needs access
+  dragIndex: number | null = null;
+
   form: ProductForm = this.emptyForm();
 
-  // expose helpers to template
   readonly bgClasses    = BG_CLASSES;
   readonly presetColors = PRESET_COLORS;
   readonly delayClasses = DELAY_CLASSES;
   readonly iconPresets  = ICON_PRESETS;
 
+  // productSvc public — template calls productSvc.resolveImageUrl()
   constructor(
-    private productSvc:    ProductService,
+    public  productSvc:    ProductService,
     private collectionSvc: CollectionService,
   ) {}
 
   ngOnInit(): void {
     this.load();
-    this.collectionSvc.getAll().subscribe({
-      next: data => this.collections.set(data),
-    });
+    this.collectionSvc.getAll().subscribe({ next: data => this.collections.set(data) });
   }
 
   load(): void {
@@ -100,10 +103,13 @@ export class AdminProducts implements OnInit {
   }
 
   openCreate(): void {
-    this.form           = this.emptyForm();
-    this.selectedColors = [];
-    this.selectedFiles  = [];
-    this.filePreviews   = [];
+    this.form            = this.emptyForm();
+    this.selectedColors  = [];
+    this.selectedFiles   = [];
+    this.filePreviews    = [];
+    this.existingImages  = [];
+    this.deletedImageIds = [];
+    this.colorImages     = {};
     this.isEdit.set(false);
     this.error.set('');
     this.showModal.set(true);
@@ -122,31 +128,50 @@ export class AdminProducts implements OnInit {
       icon:       p.icon,
       delayClass: p.delayClass ?? '',
     };
-    this.selectedColors = [...(p.colors ?? [])];
-    this.selectedFiles  = [];
-    this.filePreviews   = [];
+    this.selectedColors  = [...(p.colors ?? [])];
+    this.existingImages  = (p.images ?? [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    this.deletedImageIds = [];
+    this.selectedFiles   = [];
+    this.filePreviews    = [];
+    this.colorImages     = {};
+    if (p.colorImages) {
+      for (const [color, url] of Object.entries(p.colorImages)) {
+        this.colorImages[color] = this.productSvc.resolveImageUrl(url);
+      }
+    }
     this.isEdit.set(true);
     this.error.set('');
     this.showModal.set(true);
   }
 
-  closeModal(): void {
-    this.showModal.set(false);
-    this.error.set('');
-  }
+  closeModal(): void { this.showModal.set(false); this.error.set(''); }
 
-  // Colors
   toggleColor(name: string): void {
     const idx = this.selectedColors.indexOf(name);
-    if (idx >= 0) this.selectedColors.splice(idx, 1);
-    else          this.selectedColors.push(name);
+    if (idx >= 0) { this.selectedColors.splice(idx, 1); delete this.colorImages[name]; }
+    else          { this.selectedColors.push(name); }
   }
 
-  hasColor(name: string): boolean {
-    return this.selectedColors.includes(name);
+  hasColor(name: string): boolean { return this.selectedColors.includes(name); }
+
+  get allImageOptions(): { url: string; label: string }[] {
+    const opts: { url: string; label: string }[] = [];
+    this.existingImages.forEach((img, i) =>
+      opts.push({ url: this.productSvc.resolveImageUrl(img.url), label: `Image ${i + 1}` })
+    );
+    this.filePreviews.forEach((url, i) =>
+      opts.push({ url, label: `Nouveau ${i + 1}` })
+    );
+    return opts;
   }
 
-  // Files
+  linkColorToImage(color: string, imageUrl: string): void {
+    if (imageUrl) this.colorImages[color] = imageUrl;
+    else          delete this.colorImages[color];
+  }
+
   onFileChange(e: Event): void {
     const input = e.target as HTMLInputElement;
     const files = input.files ? Array.from(input.files) : [];
@@ -154,15 +179,38 @@ export class AdminProducts implements OnInit {
     this.filePreviews  = files.map(f => URL.createObjectURL(f));
   }
 
-  removeFile(i: number): void {
+  removeNewFile(i: number): void {
+    const url = this.filePreviews[i];
+    for (const color of Object.keys(this.colorImages)) {
+      if (this.colorImages[color] === url) delete this.colorImages[color];
+    }
     this.selectedFiles.splice(i, 1);
     this.filePreviews.splice(i, 1);
   }
 
-  // BgClass preview
-  getBgPreview(val: string): string {
-    return this.bgClasses.find(b => b.value === val)?.preview ?? '#161616';
+  deleteExistingImage(img: ProductImage): void {
+    if (img._id) this.deletedImageIds.push(img._id);
+    const idx = this.existingImages.indexOf(img);
+    if (idx >= 0) this.existingImages.splice(idx, 1);
+    const resolvedUrl = this.productSvc.resolveImageUrl(img.url);
+    for (const color of Object.keys(this.colorImages)) {
+      if (this.colorImages[color] === resolvedUrl) delete this.colorImages[color];
+    }
   }
+
+  onDragStart(index: number): void { this.dragIndex = index; }
+
+  onDragOver(e: DragEvent, index: number): void {
+    e.preventDefault();
+    if (this.dragIndex === null || this.dragIndex === index) return;
+    const imgs   = [...this.existingImages];
+    const [item] = imgs.splice(this.dragIndex, 1);
+    imgs.splice(index, 0, item);
+    this.existingImages = imgs;
+    this.dragIndex      = index;
+  }
+
+  onDragEnd(): void { this.dragIndex = null; }
 
   save(): void {
     if (!this.form.name || !this.form.category || !this.form.price) {
@@ -176,23 +224,76 @@ export class AdminProducts implements OnInit {
     this.error.set('');
     this.saving.set(true);
 
-    const req$ = this.isEdit()
-      ? this.productSvc.update(this.form.id!, this.form, this.selectedColors, this.selectedFiles)
-      : this.productSvc.create(this.form, this.selectedColors, this.selectedFiles);
+    // Build colorImages payload
+    const colorImagesPayload: Record<string, string> = {};
+    for (const [color, url] of Object.entries(this.colorImages)) {
+      const existing = this.existingImages.find(
+        img => this.productSvc.resolveImageUrl(img.url) === url
+      );
+      if (existing) {
+        colorImagesPayload[color] = existing.url;
+      } else {
+        const newIdx = this.filePreviews.indexOf(url);
+        if (newIdx >= 0) colorImagesPayload[color] = `new:${newIdx}`;
+      }
+    }
 
-    req$.subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.showModal.set(false);
-        this.success.set(this.isEdit() ? 'Produit mis à jour.' : 'Produit créé.');
-        this.load();
-        setTimeout(() => this.success.set(''), 3000);
-      },
-      error: (err: any) => {
-        this.saving.set(false);
-        this.error.set(err.error?.message || 'Une erreur est survenue.');
-      },
-    });
+    if (this.isEdit()) {
+      // update() takes exactly 5 args — delete & reorder are separate calls after
+      this.productSvc.update(
+        this.form.id!,
+        this.form,
+        this.selectedColors,
+        this.selectedFiles,
+        colorImagesPayload,
+      ).subscribe({
+        next: () => {
+          const id = this.form.id!;
+
+          // Fire-and-forget: delete marked images
+          this.deletedImageIds.forEach(imgId =>
+            this.productSvc.deleteImage(id, imgId).subscribe()
+          );
+
+          // Reorder remaining images
+          const orderedIds = this.existingImages
+            .map(img => img._id)
+            .filter((imgId): imgId is string => !!imgId);
+          if (orderedIds.length > 0) {
+            this.productSvc.reorderImages(id, orderedIds).subscribe();
+          }
+
+          this.saving.set(false);
+          this.showModal.set(false);
+          this.success.set('Produit mis à jour.');
+          this.load();
+          setTimeout(() => this.success.set(''), 3000);
+        },
+        error: (err: any) => {
+          this.saving.set(false);
+          this.error.set(err.error?.message || 'Une erreur est survenue.');
+        },
+      });
+    } else {
+      this.productSvc.create(
+        this.form,
+        this.selectedColors,
+        this.selectedFiles,
+        colorImagesPayload,
+      ).subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.showModal.set(false);
+          this.success.set('Produit créé.');
+          this.load();
+          setTimeout(() => this.success.set(''), 3000);
+        },
+        error: (err: any) => {
+          this.saving.set(false);
+          this.error.set(err.error?.message || 'Une erreur est survenue.');
+        },
+      });
+    }
   }
 
   confirmDelete(p: Product): void { this.deleteTarget.set(p); }
@@ -216,6 +317,10 @@ export class AdminProducts implements OnInit {
 
   getCategoryName(p: Product): string { return this.productSvc.getCategoryName(p); }
   getCoverImage(p: Product):   string { return this.productSvc.getCoverImage(p); }
+
+  getColorHex(name: string): string {
+    return this.presetColors.find(c => c.name === name)?.hex ?? name;
+  }
 
   private emptyForm(): ProductForm {
     return { name:'', category:'', price:'', oldPrice:'', badge:'', badgeText:'', bgClass:'prod-bg-1', icon:'ri-shirt-line', delayClass:'' };

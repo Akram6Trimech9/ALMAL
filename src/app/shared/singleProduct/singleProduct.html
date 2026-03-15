@@ -14,39 +14,55 @@
       </div>
     }
 
+    <!-- Badge -->
     @if (product.badge) {
       <span class="product-badge" [ngClass]="product.badge">
         {{ product.badgeText || product.badge }}
       </span>
     }
 
-    <div class="product-actions" (click)="$event.stopPropagation()">
-      <button class="product-action-btn" title="Aperçu rapide" (click)="onQuickView()">
-        <i class="ri-eye-line"></i>
-      </button>
-      <button class="product-action-btn" title="Ajouter au panier" (click)="addToCart()">
-        <i class="ri-shopping-bag-line"></i>
+    <!-- Wishlist — always visible, top-right -->
+    <button
+      class="btn-wish"
+      [class.active]="wishlisted"
+      title="Wishlist"
+      (click)="$event.stopPropagation(); toggleWishlist()">
+      <i [class]="wishlisted ? 'ri-heart-fill' : 'ri-heart-line'"></i>
+    </button>
+
+    <!-- Quick Add — slides up on hover -->
+    <div class="quick-add" (click)="$event.stopPropagation()">
+      <button
+        class="quick-add-btn"
+        [class.added]="justAdded"
+        (click)="addToCart()">
+        {{ justAdded ? '✓ Added' : 'Add to Bag' }}
       </button>
     </div>
 
   </div>
 
+  <!-- Animated divider -->
+  <div class="card-divider"></div>
+
   <!-- ── Info area ── -->
   <div class="product-info">
 
-    <span class="product-name">{{ product.name }}</span>
-    <div class="product-category">{{ categoryName }}</div>
+    <!-- Row 1: category + quick-view -->
+    <div class="product-info-top">
+      <span class="product-category">{{ categoryName }}</span>
+      <button class="btn-eye" title="Quick view" (click)="$event.stopPropagation(); onQuickView()">
+        <i class="ri-eye-line"></i>
+      </button>
+    </div>
 
+    <!-- Row 2: name -->
+    <span class="product-name">{{ product.name }}</span>
+
+    <!-- Row 3: colors + price -->
     <div class="product-footer">
 
-      <div class="product-price">
-        @if (product.oldPrice) {
-          <span class="old-price">{{ product.oldPrice }} TND</span>
-        }
-        <span class="current-price">{{ product.price }} TND</span>
-      </div>
-
-      @if (product.colors.length > 0) {
+      @if (product.colors?.length > 0) {
         <div class="product-colors">
           @for (color of product.colors; track color) {
             <div
@@ -54,16 +70,27 @@
               [class.selected]="selectedColor === color"
               [title]="color"
               [style.background]="
-                color === 'black'                     ? '#0a0a0a' :
+                color === 'black'                      ? '#0a0a0a' :
                 color === 'white' || color === 'ivory' ? '#f8f6f2' :
-                color === 'taupe'                     ? '#b5a99a' :
-                color === 'charcoal'                  ? '#3a3530' :
-                color === 'beige'                     ? '#d4c5a9' : color"
+                color === 'taupe'                      ? '#b5a99a' :
+                color === 'charcoal'                   ? '#3a3530' :
+                color === 'beige'                      ? '#d4c5a9' : color"
               (click)="$event.stopPropagation(); selectedColor = color">
             </div>
           }
         </div>
+      } @else {
+        <div></div>
       }
+
+      <div class="price-block">
+        @if (product.oldPrice) {
+          <span class="old-price">{{ product.oldPrice }} TND</span>
+        }
+        <span class="product-price" [class.sale]="!!product.oldPrice">
+          {{ product.price }} TND
+        </span>
+      </div>
 
     </div>
   </div>

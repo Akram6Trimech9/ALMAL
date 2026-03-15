@@ -7,9 +7,7 @@
   @if (!loading() && product()) {
     <div class="pd-container">
 
-      <!-- ── Back ── -->
-      <a [routerLink]="['/boutique', $any(product()!.category)?.id || '']"
-         class="pd-back">
+      <a [routerLink]="['/boutique']" class="pd-back">
         <i class="ri-arrow-left-line"></i> Retour
       </a>
 
@@ -71,12 +69,17 @@
               </div>
               <div class="pd-colors">
                 @for (c of product()!.colors; track c) {
-                  <button class="pd-color-btn"
-                          [class.active]="selectedColor() === c"
-                          [title]="c"
-                          (click)="selectedColor.set(c)">
+                  <button
+                    class="pd-color-btn"
+                    [class.active]="selectedColor() === c"
+                    [title]="c"
+                    (click)="selectColor(c)">
                     <span class="pd-color-swatch"
                           [style.background]="colorStyle(c)"></span>
+                    <!-- Small indicator dot if this color has a linked image -->
+                    @if (hasLinkedImage(c)) {
+                      <span class="pd-color-img-dot"></span>
+                    }
                   </button>
                 }
               </div>
@@ -90,9 +93,7 @@
               @for (s of sizes; track s) {
                 <button class="pd-size-btn"
                         [class.active]="selectedSize() === s"
-                        (click)="selectedSize.set(s)">
-                  {{ s }}
-                </button>
+                        (click)="selectedSize.set(s)">{{ s }}</button>
               }
             </div>
           </div>

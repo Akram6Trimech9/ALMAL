@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy } from '@angular/core';
 
 @Component({
   selector: 'app-promo-banner',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `<section class="promo-banner">
   <div class="promo-inner">
     <div class="promo-content reveal">
@@ -13,14 +14,14 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestro
         Soldes<br>jusqu'à <span class="pct">−50%</span>
       </div>
       <div class="promo-subtitle">Plus de 200 pièces sélectionnées · Quantités limitées</div>
-      <a href="#" class="btn-promo">
+      <a routerLink="/boutique" class="btn-promo">
         Voir les Soldes <i class="ri-arrow-right-line"></i>
       </a>
     </div>
   </div>
 </section>`,
   styleUrl: './promoBanner.css',
- })
+})
 export class PromoBanner implements AfterViewInit, OnDestroy {
   private observer!: IntersectionObserver;
   constructor(private el: ElementRef) {}

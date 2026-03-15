@@ -23,7 +23,7 @@
    <div class="hero-ctas">
   @for (cta of slide.ctas; track cta.text) {
     @if (cta.type === 'primary') {
-      <a [href]="cta.href" class="btn-primary-hero">
+<a [routerLink]="cta.href" class="btn-primary-hero">
         {{ cta.text }}
       </a>
     } @else {

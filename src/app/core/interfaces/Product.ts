@@ -3,11 +3,12 @@ export type ProductCategory = 'femme' | 'mouhajaba' | 'enfants' | 'kids';
 export type ProductFilter   = ProductCategory | 'all';
 
 export interface ProductImage {
-  url:       string;
-  filename:  string;
-  isPrimary: boolean;
-  alt:       string;
-  _id?:      string;
+  url:        string;
+  filename:   string;
+  isPrimary:  boolean;
+  alt:        string;
+  _id?:       string;
+  order?:     number;           // ← drag-to-reorder index
 }
 
 export interface ProductCategoryRef {
@@ -32,6 +33,7 @@ export interface Product {
   images?:          ProductImage[];
   coverImage?:      string;
   image?:           string;
+  colorImages?:     Record<string, string>;   // ← color → image URL map
   createdAt?:       string;
   updatedAt?:       string;
   category_filter?: ProductFilter;

@@ -5,6 +5,7 @@ import {
   Component, computed, ElementRef, inject, OnDestroy, OnInit,
   signal, ViewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 interface HeroSlide {
   label:    string;
@@ -18,7 +19,7 @@ interface HeroSlide {
 @Component({
   selector: 'app-hero-carousel',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './heroCourasel.html',  // ← match the actual filename on disk
   styleUrl: './heroCourasel.css',      // ← same here
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +40,8 @@ export class HeroCarousel implements OnInit, AfterViewInit, OnDestroy {
     modifier: 'slide-1',
     bgImage:  'assets/img/10.png', // abaya
     ctas: [
-      { text: 'Commander', type: 'primary', href: '#' },
+      { text: 'Commander', type: 'primary', href: '/boutique' },
+
       { text: 'Voir plus', type: 'ghost',   href: '#' },
     ],
   },
@@ -51,7 +53,8 @@ export class HeroCarousel implements OnInit, AfterViewInit, OnDestroy {
     modifier: 'slide-2',
     bgImage:  'assets/img/11.png', // produit général
     ctas: [
-      { text: 'Commander', type: 'primary', href: '#' },
+      { text: 'Commander', type: 'primary', href: '/boutique' },
+
       { text: 'Voir plus', type: 'ghost',   href: '#' },
     ],
   },
@@ -63,7 +66,8 @@ export class HeroCarousel implements OnInit, AfterViewInit, OnDestroy {
     modifier: 'slide-3',
     bgImage:  'assets/img/12.png', // jebba
     ctas: [
-  { text: 'Commander', type: 'primary', href: '#' },
+  { text: 'Commander', type: 'primary', href: '/boutique' },
+
       { text: 'Voir plus', type: 'ghost',   href: '#' },
     ],
   },
