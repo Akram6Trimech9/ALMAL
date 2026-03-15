@@ -16,16 +16,24 @@ export const BG_CLASSES = [
 ];
 
 export const PRESET_COLORS: { name: string; hex: string }[] = [
-  { name: 'black',    hex: '#0a0a0a' },
-  { name: 'white',    hex: '#ffffff' },
-  { name: 'ivory',    hex: '#f8f6f2' },
-  { name: 'taupe',    hex: '#b5a99a' },
-  { name: 'charcoal', hex: '#3a3530' },
-  { name: 'beige',    hex: '#d4c5a9' },
-  { name: 'navy',     hex: '#1a2744' },
-  { name: 'burgundy', hex: '#6b2737' },
-  { name: 'camel',    hex: '#c19a6b' },
-  { name: 'sage',     hex: '#8a9e85' },
+  { name: 'Noir',        hex: '#0a0a0a' },
+  { name: 'Blanc',       hex: '#ffffff' },
+  { name: 'Ivoire',      hex: '#f8f6f2' },
+  { name: 'Taupe',       hex: '#b5a99a' },
+  { name: 'Charbon',     hex: '#3a3530' },
+  { name: 'Beige',       hex: '#d4c5a9' },
+  { name: 'Marine',      hex: '#1a2744' },
+  { name: 'Bourgogne',   hex: '#6b2737' },
+  { name: 'Camel',       hex: '#c19a6b' },
+  { name: 'Sauge',       hex: '#8a9e85' },
+  { name: 'Gris Clair',  hex: '#b8b4aa' },
+  { name: 'Marron',      hex: '#6b5d52' },
+  { name: 'Bordeaux',    hex: '#8b3a3a' },
+  { name: 'Olive',       hex: '#757d5e' },
+  { name: 'Rose Poudré', hex: '#d4b5b5' },
+  { name: 'Bleu Canard', hex: '#2d5f5f' },
+  { name: 'Crème',       hex: '#f5f0e8' },
+  { name: 'Bois',        hex: '#8b7355' },
 ];
 
 export const DELAY_CLASSES = [

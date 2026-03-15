@@ -28,6 +28,39 @@ export class SingleProduct implements AfterViewInit {
   wishlisted    = false;
   justAdded     = false;
 
+  // Color palette mapping
+  private readonly colorMap: Record<string, string> = {
+    'Noir':        '#0a0a0a',
+    'Blanc':       '#ffffff',
+    'Ivoire':      '#f8f6f2',
+    'Taupe':       '#b5a99a',
+    'Charbon':     '#3a3530',
+    'Beige':       '#d4c5a9',
+    'Marine':      '#1a2744',
+    'Bourgogne':   '#6b2737',
+    'Camel':       '#c19a6b',
+    'Sauge':       '#8a9e85',
+    'Gris Clair':  '#b8b4aa',
+    'Marron':      '#6b5d52',
+    'Bordeaux':    '#8b3a3a',
+    'Olive':       '#757d5e',
+    'Rose Poudré': '#d4b5b5',
+    'Bleu Canard': '#2d5f5f',
+    'Crème':       '#f5f0e8',
+    'Bois':        '#8b7355',
+    // Legacy English names for backward compatibility
+    'black':       '#0a0a0a',
+    'white':       '#ffffff',
+    'ivory':       '#f8f6f2',
+    'taupe':       '#b5a99a',
+    'charcoal':    '#3a3530',
+    'beige':       '#d4c5a9',
+    'navy':        '#1a2744',
+    'burgundy':    '#6b2737',
+    'camel':       '#c19a6b',
+    'sage':        '#8a9e85',
+  };
+
   get categoryName(): string {
     if (!this.product?.category) return '';
     return typeof this.product.category === 'object'
@@ -89,5 +122,9 @@ export class SingleProduct implements AfterViewInit {
     // Brief "Added" feedback, then reset
     this.justAdded = true;
     setTimeout(() => this.justAdded = false, 1400);
+  }
+
+  getColorHex(colorName: string): string {
+    return this.colorMap[colorName] || colorName;
   }
 }
